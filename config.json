@@ -1,0 +1,8 @@
+{
+  "screen_width": 900,
+  "screen_height": 650,
+  "start_scene_path": "assets/scenes/demo.json",
+  "log_level": 2,
+  "disable_cursor": false,
+  "target_fps": 60
+}

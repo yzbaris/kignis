@@ -1,0 +1,49 @@
+{
+  "version": "0.0.1",
+  "name": "Demo Scene",
+  "sky": {
+    "color": "ray_white"
+  },
+  "entities": [
+    {
+      "id": "main_camera",
+      "type": "camera",
+      "transform": {
+        "position": [18.0, 18.0, 18.0]
+      }
+    },
+    {
+      "id": "player",
+      "type": "actor",
+      "transform": {
+        "position": [5.0, 6.0, 5.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "model": {
+        "id": "wizard"
+      },
+      "animation_state_id": "player_animator",
+      "animations": [
+        {
+          "id": "untitled"
+        },
+        {
+          "id": "mage_ranged_combat"
+        }
+      ]
+    },
+    {
+      "id": "terrain",
+      "type": "terrain",
+      "transform": {
+        "position": [-256.0, -20.0, -256.0]
+      },
+      "terrain": {
+        "size": [512.0, 40.0, 512.0],
+        "heightmap_path": "assets/textures/terrain_heightmap.bmp",
+        "texture_path": "assets/textures/terrain_texture.png"
+      }
+    }
+  ]
+}

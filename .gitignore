@@ -1,0 +1,73 @@
+# Zig build output
+zig-out/
+zig-cache/
+.zig-cache/
+
+# Local Zig package/cache dirs, if they appear in your project
+zig-pkg/
+.zig-pkg/
+.zon-cache/
+
+# Build artifacts
+build/
+dist/
+bin/
+obj/
+out/
+
+# Compiled binaries / libraries
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.o
+*.obj
+
+# Debug symbols
+*.pdb
+*.dSYM/
+*.debug
+
+# Logs
+*.log
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment / local config
+.env
+.env.*
+*.local
+
+# Game assets - ignored intentionally
+assets/
+resources/
+res/
+art/
+sprites/
+textures/
+models/
+sounds/
+music/
+audio/
+fonts/
+
+# Optional: screenshots / recordings
+screenshots/
+recordings/
+captures/
+
+# Optional: temporary exported files
+exports/
+tmp/
+temp/
