@@ -1,12 +1,12 @@
 # Zig build output
-zig-out/
-zig-cache/
-.zig-cache/
+/zig-out/
+/zig-cache/
+/.zig-cache/
 
 # Local Zig package/cache dirs, if they appear in your project
-zig-pkg/
-.zig-pkg/
-.zon-cache/
+/zig-pkg/
+/.zig-pkg/
+/.zon-cache/
 
 # Build artifacts
 build/
@@ -50,17 +50,17 @@ Thumbs.db
 *.local
 
 # Game assets - ignored intentionally
-assets/
-resources/
-res/
-art/
-sprites/
-textures/
-models/
-sounds/
-music/
-audio/
-fonts/
+/assets/
+/resources/
+/res/
+/art/
+/sprites/
+/textures/
+/models/
+/sounds/
+/music/
+/audio/
+/fonts/
 
 # Optional: screenshots / recordings
 screenshots/
