@@ -7,7 +7,7 @@ pub fn main() !void {
     const gpa = std.heap.page_allocator;
 
     rl.setTraceLogLevel(.debug);
-    rl.initWindow(1280, 720, "kignis editor");
+    rl.initWindow(1500, 800, "kignis editor");
     defer rl.closeWindow();
 
     rl.setTargetFPS(60);
@@ -29,6 +29,8 @@ pub fn main() !void {
     };
 
     while (!rl.windowShouldClose()) {
+        model_viewer.update();
+
         rl.beginDrawing();
         defer rl.endDrawing();
 
@@ -39,8 +41,9 @@ pub fn main() !void {
         rl.drawText("Editor UI will live here. Engine code is imported through the build.", 20, 56, 18, rl.Color.light_gray);
 
         rl.beginMode3D(camera);
-        model_viewer.render();
+        rl.drawCircle3D(.zero(), 5, .one(), 0, rl.Color.blue);
         rl.endMode3D();
+
         model_viewer.render_gui();
     }
 }

@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_BIN=${APP_BIN:-kignis-editor}
+
+if [[ ${1:-} == "--launch" ]]; then
+  workspace=$2
+  repo_dir=$3
+
+  cd "$repo_dir"
+  zig build
+
+  pkill -x "$APP_BIN" 2>/dev/null || true
+  hyprctl dispatch exec "[workspace $workspace silent] bash -lc 'cd \"$repo_dir\" && exec \"$repo_dir/zig-out/bin/$APP_BIN\" >> /tmp/kignis-editor.log 2>&1'" >/dev/null
+  exit 0
+fi
+
+if ! command -v hyprctl >/dev/null 2>&1; then
+  echo "hyprctl is required to pin the editor to the current workspace." >&2
+  exit 1
+fi
+
+if ! command -v jq >/dev/null 2>&1; then
+  echo "jq is required to read the current Hyprland workspace." >&2
+  exit 1
+fi
+
+if ! command -v watchexec >/dev/null 2>&1; then
+  echo "watchexec is required to restart the editor on changes." >&2
+  exit 1
+fi
+
+workspace=$(hyprctl activeworkspace -j | jq -r '.id')
+repo_dir=$(pwd -P)
+
+echo "Restarting $APP_BIN on workspace $workspace"
+
+exec watchexec --restart --clear \
+  --watch src \
+  --watch assets \
+  --watch config.json \
+  --exts zig,json,vs,fs,png,bmp,glb \
+  -- "$0" --launch "$workspace" "$repo_dir"
