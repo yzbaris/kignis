@@ -1,10 +1,10 @@
-// List animations
-// Show character with animating
 const std = @import("std");
 const rl = @import("raylib");
 const rg = @import("raygui");
+const ViewInterface = @import("editor.zig").ViewInterface;
 
 pub const Viewer = struct {
+    allocator: std.mem.Allocator,
     pos: rl.Rectangle,
     title: [:0]const u8,
     visible: bool = true,
@@ -14,7 +14,8 @@ pub const Viewer = struct {
     model: *rl.Model,
     context: RenderContext,
 
-    pub fn init(x: f32, y: f32, model: *rl.Model, title: [:0]const u8) !Viewer {
+    pub fn create(allocator: std.mem.Allocator, x: f32, y: f32, model: *rl.Model, title: [:0]const u8) !ViewInterface {
+        const self = try allocator.create(Viewer);
         const model_viewer_cam = rl.Camera3D{
             .position = rl.Vector3.init(0.0, 5.0, 10.0), // Adjust based on your target_size
             .target = rl.Vector3.init(0.0, 0.0, 0.0),
@@ -22,9 +23,10 @@ pub const Viewer = struct {
             .fovy = 45.0,
             .projection = .perspective,
         };
-
         const render_target = try rl.loadRenderTexture(396, 374);
-        return .{
+
+        self.* = .{
+            .allocator = allocator,
             .model = model,
             .render_target = render_target,
             .camera = model_viewer_cam,
@@ -38,29 +40,43 @@ pub const Viewer = struct {
             },
             .context = .{ .model = model },
         };
+
+        return .{
+            .ptr = self,
+            .deinit_fn = deinit,
+            .update_fn = update,
+            .render_fn = render,
+            .render_gui_fn = render_gui,
+        };
     }
 
-    pub fn deinit(self: *Viewer, allocator: std.mem.Allocator) void {
+    pub fn deinit(ptr: *anyopaque) void {
+        const self: *Viewer = @ptrCast(@alignCast(ptr));
+
         for (self.attachments.items) |attachment| {
             attachment.deinit(attachment.ptr);
         }
 
-        self.attachments.deinit(allocator);
+        self.attachments.deinit(self.allocator);
     }
 
-    pub fn add_attachment(self: *Viewer, allocator: std.mem.Allocator, attachment: Attachment) !void {
-        try self.attachments.append(allocator, attachment);
+    pub fn add_attachment(self: *Viewer, attachment: Attachment) !void {
+        try self.attachments.append(self.allocator, attachment);
 
         attachment.init(attachment.ptr, self.context);
     }
 
-    pub fn update(self: *Viewer) void {
+    pub fn update(ptr: *anyopaque) void {
+        const self: *Viewer = @ptrCast(@alignCast(ptr));
+
         for (self.attachments.items) |attachment| {
             attachment.update(attachment.ptr);
         }
     }
 
-    pub fn render(self: *Viewer) void {
+    pub fn render(ptr: *anyopaque) void {
+        const self: *Viewer = @ptrCast(@alignCast(ptr));
+
         const xpos = self.pos.x;
         const ypos = self.pos.y;
 
@@ -124,7 +140,9 @@ pub const Viewer = struct {
         rl.endTextureMode();
     }
 
-    pub fn render_gui(self: *Viewer) void {
+    pub fn render_gui(ptr: *anyopaque) void {
+        const self: *Viewer = @ptrCast(@alignCast(ptr));
+
         // check code duplication
         const xpos = self.pos.x;
         const ypos = self.pos.y;
