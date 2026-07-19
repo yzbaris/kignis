@@ -1,14 +1,12 @@
 const std = @import("std");
 
-const ArctypeMask = @import("archetype.zig").ArctypeMask;
-
 pub const ComponentId = u8;
 
-const ComponentInfo = struct {
+pub const ComponentInfo = struct {
     id: ComponentId,
     name: []const u8,
     size: usize,
-    alignment: usize,
+    alignment: std.mem.Alignment,
 };
 
 pub const ComponentRegistry = struct {
@@ -46,7 +44,3 @@ pub const ComponentRegistry = struct {
         return id;
     }
 };
-
-fn component_mask(id: ComponentId) ArctypeMask {
-    return @as(ArctypeMask, 1) << @intCast(id);
-}

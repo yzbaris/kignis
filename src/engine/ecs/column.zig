@@ -1,66 +1,38 @@
 const std = @import("std");
+const util = @import("../util.zig");
 
 const Allocator = std.mem.Allocator;
 const Alignment = std.mem.Alignment;
+const ComponentInfo = @import("component.zig").ComponentInfo;
 
 pub const Column = struct {
     raw_bytes: [*]u8,
     count: usize,
     cap: usize,
-    item_size: usize,
-    item_alignment: Alignment,
     allocator: Allocator,
+    component_info: ComponentInfo,
 
-    free_fn: *const fn (allocator: Allocator, bytes: [*]u8, cap: usize, item_size: usize) void,
-    grow_fn: *const fn (allocator: Allocator, bytes: [*]u8, old_cap: usize, new_cap: usize, item_size: usize) Allocator.Error![*]u8,
-
-    pub fn init(comptime T: type, allocator: Allocator) !Column {
+    pub fn init(allocator: Allocator, component_info: ComponentInfo) !Column {
         const initial_cap = 8;
-        const size = @sizeOf(T);
-        const alignment: std.mem.Alignment = comptime Alignment.fromByteUnits(@alignOf(T));
-        const slice = try allocator.alignedAlloc(u8, alignment, size * initial_cap);
+        const slice = try util.alloc_aligned_bytes(allocator, component_info.alignment, component_info.size * initial_cap);
 
         return .{
             .allocator = allocator,
             .raw_bytes = slice.ptr,
+            .component_info = component_info,
             .count = 0,
             .cap = initial_cap,
-            .item_size = size,
-            .item_alignment = comptime Alignment.fromByteUnits(@alignOf(T)),
-            .free_fn = struct {
-                fn do_free(alloc: Allocator, bytes: [*]u8, cap: usize, item_size: usize) void {
-                    const total_bytes = cap * item_size;
-                    const old_slice = bytes[0..total_bytes];
-                    const aligned_slice: []align(@alignOf(T)) u8 = @alignCast(old_slice);
-
-                    alloc.free(aligned_slice);
-                }
-            }.do_free,
-            .grow_fn = struct {
-                fn do_grow(alloc: Allocator, bytes: [*]u8, old_cap: usize, new_cap: usize, item_size: usize) Allocator.Error![*]u8 {
-                    const old_size = old_cap * item_size;
-                    const old_slice = bytes[0..old_size];
-                    const align_val = comptime Alignment.fromByteUnits(@alignOf(T));
-                    const new_slice = try alloc.alignedAlloc(u8, align_val, item_size * new_cap);
-                    @memcpy(new_slice[0..old_size], old_slice);
-
-                    const aligned_old_slice: []align(@alignOf(T)) u8 = @alignCast(old_slice);
-                    alloc.free(aligned_old_slice);
-
-                    return new_slice.ptr;
-                }
-            }.do_grow,
         };
     }
 
     pub fn deinit(self: *Column) void {
-        self.free_fn(self.allocator, self.raw_bytes, self.cap, self.item_size);
+        util.free_aligned_bytes(self.allocator, self.component_info.alignment, self.raw_bytes[0 .. self.cap * self.component_info.size]);
     }
 
     pub fn get(self: *Column, comptime T: type, index: usize) *T {
         std.debug.assert(index < self.count);
 
-        const offset = index * self.item_size;
+        const offset = index * self.component_info.size;
         const item_ptr = self.raw_bytes + offset;
 
         return @ptrCast(@alignCast(item_ptr));
@@ -69,15 +41,25 @@ pub const Column = struct {
     pub fn add(self: *Column, component_ptr: *const anyopaque) !void {
         if (self.count == self.cap) {
             const new_cap = self.cap * 2;
-            self.raw_bytes = try self.grow_fn(self.allocator, self.raw_bytes, self.cap, new_cap, self.item_size);
+
+            const old_size = self.cap * self.component_info.size;
+            const old_slice = self.raw_bytes[0..old_size];
+
+            const new_slice = try util.alloc_aligned_bytes(self.allocator, self.component_info.alignment, self.component_info.size * new_cap);
+            @memcpy(new_slice[0..old_size], old_slice);
+
+            self.raw_bytes = new_slice.ptr;
+
+            util.free_aligned_bytes(self.allocator, self.component_info.alignment, old_slice);
+
             self.cap = new_cap;
         }
 
-        const start_idx = self.count * self.item_size;
-        const end_idx = start_idx + self.item_size;
+        const start_idx = self.count * self.component_info.size;
+        const end_idx = start_idx + self.component_info.size;
 
         const byte_ptr: [*]const u8 = @ptrCast(component_ptr);
-        @memcpy(self.raw_bytes[start_idx..end_idx], byte_ptr[0..self.item_size]);
+        @memcpy(self.raw_bytes[start_idx..end_idx], byte_ptr[0..self.component_info.size]);
 
         self.count += 1;
     }
@@ -87,13 +69,13 @@ pub const Column = struct {
 
         const last_idx = self.count - 1;
         if (index != last_idx) {
-            const start_idx = index * self.item_size;
-            const end_idx = start_idx + self.item_size;
+            const start_idx = index * self.component_info.size;
+            const end_idx = start_idx + self.component_info.size;
 
             const delete_from_slice = self.raw_bytes[start_idx..end_idx];
 
-            const last_item_start_idx = last_idx * self.item_size;
-            const last_item_end_idx = last_item_start_idx + self.item_size;
+            const last_item_start_idx = last_idx * self.component_info.size;
+            const last_item_end_idx = last_item_start_idx + self.component_info.size;
             const last_item_slice = self.raw_bytes[last_item_start_idx..last_item_end_idx];
 
             @memcpy(delete_from_slice, last_item_slice);
@@ -105,11 +87,16 @@ pub const Column = struct {
 
 test "Column basic operations and memory safety" {
     const Position = struct { x: f32, y: f32 };
-    // We use testing.allocator because it automatically detects memory leaks!
-    // If our free_fn is broken, this test will fail.
+    const comp_info: ComponentInfo = .{
+        .alignment = std.mem.Alignment.of(Position),
+        .size = @sizeOf(Position),
+        .id = 1,
+        .name = @typeName(Position),
+    };
+
     const testing = std.testing;
 
-    var col = try Column.init(Position, testing.allocator);
+    var col = try Column.init(testing.allocator, comp_info);
     defer col.deinit();
 
     try testing.expectEqual(0, col.count);
