@@ -1,8 +1,8 @@
 const std = @import("std");
 const rl = @import("raylib");
-const Assets = @import("assets.zig");
+const Assets = @import("assets/assets.zig");
 
-const AssetLoader = @import("asset_loader.zig");
+const AssetLoader = @import("assets/asset_loader.zig");
 const SceneFile = AssetLoader.SceneFile;
 const AssetBank = AssetLoader.AssetBank;
 const Camera = @import("camera.zig").Camera;
@@ -140,7 +140,7 @@ fn get_or_load_model(
 
     const model_asset_data = asset_bank.get_models(id) orelse return error.AssetModelNotFound;
 
-    const model = try Assets.loadModel(model_asset_data.path, allocator);
+    const model = try Assets.load_model(model_asset_data.path, allocator);
 
     try map.put(id, model);
 
@@ -159,7 +159,7 @@ fn get_or_load_animation(
 
     const animation_asset_data = asset_bank.get_animation(id) orelse return error.AssetModelNotFound;
 
-    const animations = try Assets.loadAnimations(animation_asset_data.path, allocator);
+    const animations = try Assets.load_animations(animation_asset_data.path, allocator);
 
     try map.put(id, animations);
 

@@ -1,44 +1,33 @@
 const std = @import("std");
 const rl = @import("raylib");
 const rg = @import("raygui");
-const ViewInterface = @import("editor.zig").ViewInterface;
+const ViewerInterface = @import("editor.zig").ViewerInterface;
+const Model = @import("engine").AssetManager.Model;
+const Animation = @import("engine").AssetManager.Animation;
 
-pub const Viewer = struct {
+pub const ModelAnimationViewer = struct {
     allocator: std.mem.Allocator,
-    pos: rl.Rectangle,
+    screen_rect: rl.Rectangle,
     title: [:0]const u8,
     visible: bool = true,
-    camera: rl.Camera,
-    render_target: rl.RenderTexture,
+    model: Model,
+    animation: Animation,
     attachments: std.ArrayList(Attachment),
-    model: *rl.Model,
-    context: RenderContext,
 
-    pub fn create(allocator: std.mem.Allocator, x: f32, y: f32, model: *rl.Model, title: [:0]const u8) !ViewInterface {
-        const self = try allocator.create(Viewer);
-        const model_viewer_cam = rl.Camera3D{
-            .position = rl.Vector3.init(0.0, 5.0, 10.0), // Adjust based on your target_size
-            .target = rl.Vector3.init(0.0, 0.0, 0.0),
-            .up = rl.Vector3.init(0.0, 1.0, 0.0),
-            .fovy = 45.0,
-            .projection = .perspective,
-        };
-        const render_target = try rl.loadRenderTexture(396, 374);
-
+    pub fn create(props: ViewerProps, model: Model, animation: Animation) !ViewerInterface {
+        const self = try props.allocator.create(ModelAnimationViewer);
         self.* = .{
-            .allocator = allocator,
-            .model = model,
-            .render_target = render_target,
-            .camera = model_viewer_cam,
+            .allocator = props.allocator,
             .attachments = .empty,
-            .title = title,
-            .pos = .{
-                .x = x,
-                .y = y,
-                .width = 100,
-                .height = 100,
+            .title = props.title,
+            .screen_rect = .{
+                .x = props.x,
+                .y = props.y,
+                .width = props.width,
+                .height = props.height,
             },
-            .context = .{ .model = model },
+            .model = model,
+            .animation = animation,
         };
 
         return .{
@@ -51,7 +40,7 @@ pub const Viewer = struct {
     }
 
     pub fn deinit(ptr: *anyopaque) void {
-        const self: *Viewer = @ptrCast(@alignCast(ptr));
+        const self: *ModelAnimationViewer = @ptrCast(@alignCast(ptr));
 
         for (self.attachments.items) |attachment| {
             attachment.deinit(attachment.ptr);
@@ -60,14 +49,14 @@ pub const Viewer = struct {
         self.attachments.deinit(self.allocator);
     }
 
-    pub fn add_attachment(self: *Viewer, attachment: Attachment) !void {
+    pub fn add_attachment(self: *ModelAnimationViewer, attachment: Attachment) !void {
         try self.attachments.append(self.allocator, attachment);
 
-        attachment.init(attachment.ptr, self.context);
+        attachment.init(attachment.ptr);
     }
 
     pub fn update(ptr: *anyopaque) void {
-        const self: *Viewer = @ptrCast(@alignCast(ptr));
+        const self: *ModelAnimationViewer = @ptrCast(@alignCast(ptr));
 
         for (self.attachments.items) |attachment| {
             attachment.update(attachment.ptr);
@@ -75,103 +64,42 @@ pub const Viewer = struct {
     }
 
     pub fn render(ptr: *anyopaque) void {
-        const self: *Viewer = @ptrCast(@alignCast(ptr));
+        const self: *ModelAnimationViewer = @ptrCast(@alignCast(ptr));
+        // TODO: check
+        rl.updateModelAnimation(self.model.model, self.animation.animations[0], 1);
 
-        const xpos = self.pos.x;
-        const ypos = self.pos.y;
-
-        const panel_rect = rl.Rectangle{ .x = xpos, .y = ypos, .width = 400, .height = 400 };
-        const bbox = rl.getModelBoundingBox(self.model.*);
-        const size_x = bbox.max.x - bbox.min.x;
-        const size_y = bbox.max.y - bbox.min.y;
-        const size_z = bbox.max.z - bbox.min.z;
-
-        const max_dim = @max(size_x, @max(size_y, size_z));
-        const target_size = 5.0;
-        const scale = target_size / max_dim;
-
-        const center = rl.Vector3{
-            .x = bbox.min.x + (size_x / 2.0),
-            .y = bbox.min.y + (size_y / 2.0),
-            .z = bbox.min.z + (size_z / 2.0),
-        };
-
-        self.camera.target = rl.Vector3{
-            .x = 0.0,
-            .y = (size_y * scale) / 2.0,
-            .z = 0.0,
-        };
-        const screen_view_rect = rl.Rectangle{
-            .x = panel_rect.x + 2,
-            .y = panel_rect.y + 24,
-            .width = @as(f32, @floatFromInt(self.render_target.texture.width)),
-            .height = @as(f32, @floatFromInt(self.render_target.texture.height)),
-        };
-
-        if (rl.checkCollisionPointRec(rl.getMousePosition(), screen_view_rect)) {
-            const wheel = rl.getMouseWheelMove();
-
-            if (wheel != 0.0) {
-                rl.updateCameraPro(&self.camera, rl.Vector3{ .x = 0, .y = 0, .z = 0 }, // No panning
-                    rl.Vector3{ .x = 0, .y = 0, .z = 0 }, // No rotation
-                    wheel * 2.0 // Zoom amount
-                );
-            }
-        }
-
-        rl.beginTextureMode(self.render_target);
-        rl.clearBackground(rl.Color.dark_gray);
-
-        rl.beginMode3D(self.camera);
-        const draw_pos = rl.Vector3{
-            .x = -center.x * scale,
-            .y = -bbox.min.y * scale,
-            .z = -center.z * scale,
-        };
-
-        rl.drawModel(self.model.*, draw_pos, scale, rl.Color.white);
+        rl.drawModel(
+            self.model.model,
+            rl.Vector3.zero(),
+            1.0,
+            .white,
+        );
 
         for (self.attachments.items) |attachment| {
-            attachment.render(attachment.ptr, .{ .model = self.model }); // create context
+            attachment.render(attachment.ptr);
         }
-
-        rl.drawGrid(10, 1.0);
-        rl.endMode3D();
-        rl.endTextureMode();
     }
 
     pub fn render_gui(ptr: *anyopaque) void {
-        const self: *Viewer = @ptrCast(@alignCast(ptr));
+        const self: *ModelAnimationViewer = @ptrCast(@alignCast(ptr));
 
-        // check code duplication
-        const xpos = self.pos.x;
-        const ypos = self.pos.y;
-
-        const panel_rect = rl.Rectangle{ .x = xpos, .y = ypos, .width = 400, .height = 400 };
-
-        const draw_pos_2d = rl.Vector2{
-            .x = panel_rect.x + 2,
-            .y = panel_rect.y + 24,
-        };
-
-        const source_rect = rl.Rectangle{
-            .x = 0,
-            .y = 0,
-            .width = @as(f32, @floatFromInt(self.render_target.texture.width)),
-            .height = -@as(f32, @floatFromInt(self.render_target.texture.height)),
-        };
-
-        rl.drawTextureRec(self.render_target.texture, source_rect, draw_pos_2d, rl.Color.white);
-
-        _ = rg.groupBox(panel_rect, self.title);
+        _ = rg.groupBox(self.screen_rect, self.title);
 
         for (self.attachments.items) |attachment| {
-            attachment.render_gui(attachment.ptr, .{ .posx = xpos, .posy = ypos });
+            attachment.render_gui(attachment.ptr, .{ .posx = self.screen_rect.x, .posy = self.screen_rect.y });
         }
     }
 };
 
-const RenderContext = struct { model: *rl.Model };
+const ViewerProps = struct {
+    allocator: std.mem.Allocator,
+    x: f32 = 0,
+    y: f32 = 0,
+    width: f32 = 100,
+    height: f32 = 100,
+    title: [:0]const u8 = "Viewer",
+};
+
 const RenderGuiContext = struct {
     posx: f32,
     posy: f32,
@@ -181,31 +109,31 @@ const Attachment = struct {
     ptr: *anyopaque,
     pos: rl.Rectangle,
     update: *const fn (*anyopaque) void,
-    render: *const fn (*anyopaque, RenderContext) void,
+    render: *const fn (*anyopaque) void,
     render_gui: *const fn (*anyopaque, RenderGuiContext) void,
-    init: *const fn (*anyopaque, RenderContext) void,
+    init: *const fn (*anyopaque) void,
     deinit: *const fn (*anyopaque) void,
 };
 
 pub const AnimationAttachment = struct {
     allocator: std.mem.Allocator,
     pos: rl.Rectangle,
-    animation_list: []rl.ModelAnimation,
+    animation: Animation,
     animation_list_joined_str: [:0]const u8,
     curr_anim_idx: i32 = 0,
     anim_frame_counter: f32 = 2,
     anim_speed: f32 = 60,
 
-    pub fn create(allocator: std.mem.Allocator, x: f32, y: f32, animation_list: []rl.ModelAnimation) !Attachment {
+    pub fn create(allocator: std.mem.Allocator, x: f32, y: f32, animation: Animation) !Attachment {
         const self = try allocator.create(AnimationAttachment);
 
-        const height: f32 = @floatFromInt(10 * animation_list.len);
+        const height: f32 = @floatFromInt(10 * animation.animations.len);
         const width: f32 = 100;
 
-        var names_slice = try allocator.alloc([]const u8, animation_list.len);
+        var names_slice = try allocator.alloc([]const u8, animation.animations.len);
         defer allocator.free(names_slice);
 
-        for (animation_list, 0..) |*item, i| {
+        for (animation.animations, 0..) |*item, i| {
             const raw_name = item.name[0..];
 
             const len = std.mem.indexOfScalar(u8, raw_name, 0) orelse raw_name.len;
@@ -217,7 +145,7 @@ pub const AnimationAttachment = struct {
 
         self.* = .{
             .allocator = allocator,
-            .animation_list = animation_list,
+            .animation = animation,
             .animation_list_joined_str = raygui_string,
             .pos = .{
                 .x = x,
@@ -238,7 +166,7 @@ pub const AnimationAttachment = struct {
         };
     }
 
-    pub fn init_impl(_: *anyopaque, _: RenderContext) void {}
+    pub fn init_impl(_: *anyopaque) void {}
 
     pub fn deinit_impl(ptr: *anyopaque) void {
         var self: *AnimationAttachment = @ptrCast(@alignCast(ptr));
@@ -250,19 +178,14 @@ pub const AnimationAttachment = struct {
 
         self.anim_frame_counter += self.anim_speed * rl.getFrameTime();
 
-        const curr_anim = self.animation_list[@intCast(self.curr_anim_idx)];
+        const curr_anim = self.animation.animations[@intCast(self.curr_anim_idx)];
 
         if (self.anim_frame_counter > @as(f32, @floatFromInt(curr_anim.keyframeCount))) {
             self.anim_frame_counter = 0;
         }
     }
 
-    pub fn render_impl(ptr: *anyopaque, context: RenderContext) void {
-        const self: *AnimationAttachment = @ptrCast(@alignCast(ptr));
-
-        const curr_anim = self.animation_list[@intCast(self.curr_anim_idx)];
-        rl.updateModelAnimation(context.model.*, curr_anim, self.anim_frame_counter);
-    }
+    pub fn render_impl(_: *anyopaque) void {}
 
     pub fn render_gui_impl(ptr: *anyopaque, context: RenderGuiContext) void {
         var self: *AnimationAttachment = @ptrCast(@alignCast(ptr));
@@ -306,9 +229,9 @@ pub const ShaderAttachment = struct {
         };
     }
 
-    pub fn init_impl(ptr: *anyopaque, context: RenderContext) void {
+    pub fn init_impl(ptr: *anyopaque) void {
         const self: *ShaderAttachment = @ptrCast(@alignCast(ptr));
-        context.model.materials[0].shader = self.shader;
+        self.model.materials[0].shader = self.shader;
     }
 
     pub fn deinit_impl(ptr: *anyopaque) void {
@@ -325,7 +248,7 @@ pub const ShaderAttachment = struct {
         self.normalized_col.x = 0.5 + 0.5 * @sin(time);
     }
 
-    pub fn render_impl(ptr: *anyopaque, _: RenderContext) void {
+    pub fn render_impl(ptr: *anyopaque) void {
         const self: *ShaderAttachment = @ptrCast(@alignCast(ptr));
 
         rl.setShaderValue(

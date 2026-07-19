@@ -1,7 +1,7 @@
 const rl = @import("raylib");
 const std = @import("std");
 
-const AnimationStateItem = @import("asset_loader.zig").AnimationAssetData.AnimationStateItem;
+const AnimationStateItem = @import("assets/asset_loader.zig").AnimationAssetData.AnimationStateItem;
 
 pub const AnimationLibrary = struct {
     animations: std.StringHashMap(std.StringHashMap(*rl.ModelAnimation)),

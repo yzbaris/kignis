@@ -1,7 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
-const util = @import("util.zig");
-const Animation = @import("animations.zig").Animation;
+const util = @import("../util.zig");
+const Animation = @import("../animations.zig").Animation;
 
 pub const Vec3 = [3]f32;
 

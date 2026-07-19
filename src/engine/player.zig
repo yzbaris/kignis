@@ -1,6 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-const ChracterAssets = @import("assets.zig").CharacterAssets;
+const ChracterAssets = @import("assets/assets.zig").CharacterAssets;
 const Animations = @import("animations.zig");
 const Animator = Animations.Animator;
 const AnimationLibrary = Animations.AnimationLibrary;

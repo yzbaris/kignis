@@ -3,7 +3,7 @@ const rl = @import("raylib");
 
 pub const Editor = struct {
     allocator: std.mem.Allocator,
-    views: std.ArrayList(ViewInterface),
+    views: std.ArrayList(ViewerInterface),
     camera: rl.Camera3D,
     background_color: rl.Color,
 
@@ -30,7 +30,7 @@ pub const Editor = struct {
         self.views.deinit(self.allocator);
     }
 
-    pub fn register_view(self: *Editor, view: ViewInterface) !void {
+    pub fn register_view(self: *Editor, view: ViewerInterface) !void {
         try self.views.append(self.allocator, view);
     }
 
@@ -58,7 +58,7 @@ pub const Editor = struct {
     }
 };
 
-pub const ViewInterface = struct {
+pub const ViewerInterface = struct {
     ptr: *anyopaque,
 
     update_fn: *const fn (ptr: *anyopaque) void,
@@ -66,16 +66,16 @@ pub const ViewInterface = struct {
     render_gui_fn: *const fn (ptr: *anyopaque) void,
     deinit_fn: *const fn (ptr: *anyopaque) void,
 
-    pub fn update(self: ViewInterface) void {
+    pub fn update(self: ViewerInterface) void {
         self.update_fn(self.ptr);
     }
-    pub fn render(self: ViewInterface) void {
+    pub fn render(self: ViewerInterface) void {
         self.render_fn(self.ptr);
     }
-    pub fn render_gui(self: ViewInterface) void {
+    pub fn render_gui(self: ViewerInterface) void {
         self.render_gui_fn(self.ptr);
     }
-    pub fn deinit(self: ViewInterface) void {
+    pub fn deinit(self: ViewerInterface) void {
         self.deinit_fn(self.ptr);
     }
 };
