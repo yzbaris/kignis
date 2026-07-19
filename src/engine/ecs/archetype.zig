@@ -36,12 +36,11 @@ pub const Archetype = struct {
     pub fn add_entity(self: *Archetype, entity: Entity, component_ids: []ComponentId, component_data: []anyopaque) !void {
         try self.entities.append(self.allocator, entity);
 
-        for (component_ids) |component_id| {
+        //TODO:  Complete the add entity
+        for (component_ids, component_data) |component_id, *component| {
             if (self.columns.get(component_id)) |column| {
-                column.add();
+                column.add(component);
             }
         }
     }
-
-    //TODO: ADD: Remove Entity
 };
