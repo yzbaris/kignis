@@ -1,14 +1,14 @@
 const std = @import("std");
-const archetype = @import("archetype.zig");
-const component = @import("component.zig");
+const ecs_archetype = @import("archetype.zig");
+const ecs_component = @import("component.zig");
 
 const Column = @import("column.zig").Column;
 const Entity = @import("entity.zig").Entity;
-const ComponentId = component.ComponentId;
-const ComponentMeta = component.ComponentMeta;
+const ComponentId = ecs_component.ComponentId;
+const ComponentMeta = ecs_component.ComponentMeta;
 
-const Archetype = archetype.Archetype;
-const ArchetypeMask = archetype.ArchetypeMask;
+const Archetype = ecs_archetype.Archetype;
+const ArchetypeMask = ecs_archetype.ArchetypeMask;
 const Allocator = std.mem.Allocator;
 
 pub const ArchetypeLocation = struct {
@@ -54,6 +54,23 @@ pub const World = struct {
         return curr_entity;
     }
 
+    pub fn remove_entity(self: *World, entity: Entity) !void {
+        const loc: ArchetypeLocation = self.entity_locations.get(entity) orelse return error.EntityNotFound;
+
+        var arch: *Archetype = &self.archetypes.items[loc.archetype_idx];
+        try arch.remove_entity(entity);
+
+        if (loc.row_id < arch.entities.items.len) {
+            const swapped_entity = arch.entities.items[loc.row_id];
+            try self.entity_locations.put(swapped_entity, .{
+                .archetype_idx = loc.archetype_idx,
+                .row_id = loc.row_id,
+            });
+        }
+
+        _ = self.entity_locations.remove(entity);
+    }
+
     pub fn get_or_register_comp(self: *World, comptime T: type) !ComponentId {
         const type_name = @typeName(T);
         var iter = self.component_registry.iterator();
@@ -65,6 +82,8 @@ pub const World = struct {
         }
 
         const new_comp_id = self.next_comp_id;
+        std.debug.assert(new_comp_id <= 63); // bitmask is u64
+
         try self.component_registry.put(new_comp_id, .init(new_comp_id, T));
         self.next_comp_id += 1;
 
@@ -198,4 +217,34 @@ test "World stores component data in archetype column" {
 
     try std.testing.expectEqual(@as(f32, 3.0), stored.x);
     try std.testing.expectEqual(@as(f32, 4.0), stored.y);
+}
+
+test "World remove entity updates swapped entity location" {
+    const Position = struct { x: f32, y: f32 };
+
+    var world = World.init(std.testing.allocator);
+    defer world.deinit();
+
+    const comp_id = try world.get_or_register_comp(Position);
+
+    const e1 = world.create_entity();
+    const e2 = world.create_entity();
+    const e3 = world.create_entity();
+
+    try world.spawn(e1, &.{comp_id}, &.{&Position{ .x = 1.0, .y = 0.0 }});
+    try world.spawn(e2, &.{comp_id}, &.{&Position{ .x = 2.0, .y = 0.0 }});
+    try world.spawn(e3, &.{comp_id}, &.{&Position{ .x = 3.0, .y = 0.0 }});
+
+    try world.remove_entity(e1);
+
+    try std.testing.expectEqual(@as(usize, 2), world.entity_locations.count());
+    try std.testing.expect(world.entity_locations.get(e1) == null);
+
+    const e3_loc = world.entity_locations.get(e3).?;
+    try std.testing.expectEqual(@as(usize, 0), e3_loc.row_id);
+
+    const arch = &world.archetypes.items[e3_loc.archetype_idx];
+    const column = arch.columns.getPtr(comp_id).?;
+    const stored = column.get(Position, e3_loc.row_id);
+    try std.testing.expectEqual(@as(f32, 3.0), stored.x);
 }

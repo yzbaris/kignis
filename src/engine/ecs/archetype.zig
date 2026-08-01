@@ -69,6 +69,27 @@ pub const Archetype = struct {
 
         return self.entities.items.len - 1;
     }
+
+    pub fn remove_entity(self: *Archetype, entity: Entity) !void {
+        var found_idx: ?usize = null;
+
+        for (self.entities.items, 0..) |ent, idx| {
+            if (ent == entity) {
+                found_idx = idx;
+                break;
+            }
+        }
+
+        const ent_idx = found_idx orelse return error.EntityNotFound;
+
+        var val_it = self.columns.valueIterator();
+
+        while (val_it.next()) |column| {
+            column.remove(ent_idx);
+        }
+
+        _ = self.entities.swapRemove(ent_idx);
+    }
 };
 
 test "Archetype stores multiple component columns" {
