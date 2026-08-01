@@ -3,31 +3,23 @@ const component = @import("component.zig");
 
 const Entity = @import("entity.zig").Entity;
 const ComponentId = component.ComponentId;
-const ComponentInfo = component.ComponentInfo;
+const ComponentMeta = component.ComponentMeta;
 const Column = @import("column.zig").Column;
 
-pub const ArctypeMask = u64; //TODO: Rename this
+pub const ArchetypeMask = u64; //TODO: Rename this
 
 pub const Archetype = struct {
     allocator: std.mem.Allocator,
-    mask: ArctypeMask,
+    mask: ArchetypeMask,
     entities: std.ArrayList(Entity),
     columns: std.AutoHashMap(ComponentId, Column),
 
-    pub fn init(allocator: std.mem.Allocator, component_ids: []const ComponentId, component_info_list: []const ComponentInfo) !Archetype {
-        var column_map: std.AutoHashMap(ComponentId, Column) = .init(allocator);
-        var mask: ArctypeMask = 0;
-
-        for (component_ids, component_info_list) |component_id, component_info| {
-            try column_map.put(component_id, try .init(allocator, component_info));
-            mask |= @as(u64, 1) << @as(u6, @intCast(component_id));
-        }
-
+    pub fn init(allocator: std.mem.Allocator) Archetype {
         return .{
             .allocator = allocator,
-            .mask = mask,
+            .mask = 0,
             .entities = .empty,
-            .columns = column_map,
+            .columns = .init(allocator),
         };
     }
 
@@ -43,7 +35,30 @@ pub const Archetype = struct {
         self.columns.deinit();
     }
 
-    pub fn add_entity(self: *Archetype, entity: Entity, component_ids: []const ComponentId, component_data: []const *const anyopaque) !void {
+    pub fn add_component_meta(self: *Archetype, component_meta: ComponentMeta, default_val: ?*const anyopaque) !void {
+        const new_comp_id = component_meta.id;
+        if (self.columns.contains(new_comp_id)) {
+            return error.ComponentAlreadyExist;
+        }
+
+        if (self.entities.items.len > 0 and default_val == null) {
+            return error.DefaultValRequired;
+        }
+
+        try self.columns.put(new_comp_id, try .init(self.allocator, component_meta));
+
+        var new_column: *Column = self.columns.getPtr(new_comp_id) orelse return error.RuntimeError;
+
+        if (default_val) |val| {
+            for (self.entities.items) |_| {
+                try new_column.add(val);
+            }
+        }
+
+        self.mask |= @as(u64, 1) << @as(u6, @intCast(new_comp_id));
+    }
+
+    pub fn add_entity(self: *Archetype, entity: Entity, component_ids: []const ComponentId, component_data: []const *const anyopaque) !usize {
         try self.entities.append(self.allocator, entity);
 
         for (component_ids, component_data) |component_id, comp_data| {
@@ -51,6 +66,8 @@ pub const Archetype = struct {
                 try column.add(comp_data);
             }
         }
+
+        return self.entities.items.len - 1;
     }
 };
 
@@ -68,7 +85,7 @@ test "Archetype stores multiple component columns" {
         velocity_id,
     };
 
-    const comp_info_list = [_]ComponentInfo{
+    const comp_info_list = [_]ComponentMeta{
         .{
             .id = position_id,
             .name = @typeName(Position),
@@ -83,12 +100,14 @@ test "Archetype stores multiple component columns" {
         },
     };
 
-    var archetype = try Archetype.init(
+    var archetype = Archetype.init(
         testing.allocator,
-        &comp_id_list,
-        &comp_info_list,
     );
     defer archetype.deinit();
+
+    for (comp_info_list) |comp_meta| {
+        try archetype.add_component_meta(comp_meta, null);
+    }
 
     const p0 = Position{ .x = 1.0, .y = 2.0 };
     const v0 = Velocity{ .dx = 0.5, .dy = 1.5 };
@@ -96,13 +115,13 @@ test "Archetype stores multiple component columns" {
     const p1 = Position{ .x = 4.0, .y = 6.0 };
     const v1 = Velocity{ .dx = 2.5, .dy = 3.5 };
 
-    try archetype.add_entity(
+    _ = try archetype.add_entity(
         1,
         &comp_id_list,
         &[_]*const anyopaque{ &p0, &v0 },
     );
 
-    try archetype.add_entity(
+    _ = try archetype.add_entity(
         2,
         &comp_id_list,
         &[_]*const anyopaque{ &p1, &v1 },

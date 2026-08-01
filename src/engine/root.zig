@@ -14,3 +14,5 @@ pub const Player = @import("player.zig").Player;
 pub const Scene = @import("scene.zig").Scene;
 pub const Terrain = @import("terrain.zig").Terrain;
 pub const Engine = @import("engine.zig").Engine;
+pub const Entity = @import("ecs/entity.zig").Entity;
+pub const ComponentId = @import("ecs/component.zig").ComponentId;

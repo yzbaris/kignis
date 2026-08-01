@@ -5,20 +5,24 @@ const component = @import("component.zig");
 const Column = @import("column.zig").Column;
 const Entity = @import("entity.zig").Entity;
 const ComponentId = component.ComponentId;
+const ComponentMeta = component.ComponentMeta;
 
 const Archetype = archetype.Archetype;
+const ArchetypeMask = archetype.ArchetypeMask;
 const Allocator = std.mem.Allocator;
 
 pub const ArchetypeLocation = struct {
-    archetype: Archetype, // id would be better
+    archetype_idx: usize,
     row_id: usize,
 };
 
 pub const World = struct {
     allocator: Allocator,
-    component_registry: component.ComponentRegistry,
+    component_registry: std.AutoHashMap(ComponentId, ComponentMeta),
     archetypes: std.ArrayList(Archetype),
     entity_locations: std.AutoHashMap(Entity, ArchetypeLocation),
+    next_entity: Entity,
+    next_comp_id: ComponentId,
 
     pub fn init(allocator: Allocator) World {
         return .{
@@ -26,27 +30,172 @@ pub const World = struct {
             .archetypes = .empty,
             .entity_locations = .init(allocator),
             .component_registry = .init(allocator),
+            .next_entity = 1,
+            .next_comp_id = 1,
         };
     }
 
     pub fn deinit(self: *World) void {
+        for (self.archetypes.items) |*arche| {
+            arche.deinit();
+        }
+
         self.component_registry.deinit();
+        self.archetypes.deinit(self.allocator);
+
+        self.entity_locations.deinit();
     }
 
     pub fn create_entity(self: *World) Entity {
-        _ = self;
-        //TODO: create entity
-        return .{
-            .id = 0,
-        };
+        const curr_entity = self.next_entity;
+
+        self.next_entity += 1;
+
+        return curr_entity;
     }
 
-    pub fn add_component(self: *World, entity_id: Entity, comptime T: type, value: T) !void {
-        const comp_id = try self.component_registry.register(T);
-        const comp_mask = component.component_mask(comp_id);
+    pub fn get_or_register_comp(self: *World, comptime T: type) !ComponentId {
+        const type_name = @typeName(T);
+        var iter = self.component_registry.iterator();
 
-        _ = entity_id;
-        _ = value;
-        _ = comp_mask;
+        while (iter.next()) |entry| {
+            if (std.mem.eql(u8, entry.value_ptr.name, type_name)) {
+                return entry.key_ptr.*;
+            }
+        }
+
+        const new_comp_id = self.next_comp_id;
+        try self.component_registry.put(new_comp_id, .init(new_comp_id, T));
+        self.next_comp_id += 1;
+
+        return new_comp_id;
     }
+
+    pub fn get_or_register_archetype(self: *World, comp_ids: []const ComponentId) !usize {
+        var mask: ArchetypeMask = 0;
+
+        for (comp_ids) |comp_id| {
+            mask |= @as(u64, 1) << @as(u6, @intCast(comp_id));
+        }
+
+        for (self.archetypes.items, 0..) |*arch, i| {
+            if (arch.mask == mask) {
+                return i;
+            }
+        }
+
+        var new_archetype: Archetype = .init(self.allocator);
+        for (comp_ids) |comp_id| {
+            const comp_meta = self.component_registry.get(comp_id) orelse return error.ComponentNotRegistered;
+            try new_archetype.add_component_meta(comp_meta, null);
+        }
+
+        try self.archetypes.append(self.allocator, new_archetype);
+
+        return self.archetypes.items.len - 1;
+    }
+
+    pub fn spawn(self: *World, entity: Entity, comp_ids: []const ComponentId, comp_data: []const *const anyopaque) !void {
+        var mask: ArchetypeMask = 0;
+
+        for (comp_ids) |comp_id| {
+            mask |= @as(u64, 1) << @as(u6, @intCast(comp_id));
+        }
+
+        const arche_idx = try self.get_or_register_archetype(comp_ids);
+        const arche = &self.archetypes.items[arche_idx];
+        const row_idx = try arche.add_entity(entity, comp_ids, comp_data);
+
+        try self.entity_locations.put(entity, .{
+            .archetype_idx = arche_idx,
+            .row_id = row_idx,
+        });
+    }
+
+    //     pub fn add_component(self: *World, entity: Entity, comp_id: ComponentId, comp_data: *const anyopaque) !void {
+    //         if (self.entity_locations.get(entity)) |loc| {
+    //             const curr_archetype = self.archetypes.items[loc.archetype_idx];
+    //
+    //             const curr_comp_ids = curr_archetype.columns.keyIterator().items;
+    //             const curr_comp_data = curr_archetype.columns.valueIterator().items;
+    //             var new_comp_ids = try self.allocator.alloc(ComponentId, curr_comp_ids.len + 1);
+    //             var new_comp_data = try self.allcator.alloc(ComponentId, curr_comp_ids.len + 1);
+    //
+    //             @memcpy(new_comp_ids[0..curr_comp_ids.len], curr_comp_ids);
+    //             new_comp_ids[curr_comp_ids.len] = comp_id;
+    //
+    //             var new_archetype = self.get_or_register_archetype(new_comp_ids);
+    //
+    //             curr_archetype.remove_entity(entity);
+    //
+    //             new_archetype.add_entity(entity, new_comp_ids, new_comp_data);
+    //
+    //             return;
+    //         }
+    //
+    //         return error.EntityNotSpawned;
+    //     }
 };
+
+test "World creates unique entity ids" {
+    var world = World.init(std.testing.allocator);
+    defer world.deinit();
+
+    const e1 = world.create_entity();
+    const e2 = world.create_entity();
+
+    try std.testing.expect(e1 != e2);
+    try std.testing.expectEqual(@as(Entity, 1), e1);
+    try std.testing.expectEqual(@as(Entity, 2), e2);
+}
+
+test "World adds first component to entity" {
+    const Position = struct { x: f32, y: f32 };
+
+    var world = World.init(std.testing.allocator);
+    defer world.deinit();
+
+    const entity = world.create_entity();
+
+    const comp_id = try world.get_or_register_comp(Position);
+
+    try world.spawn(entity, &.{comp_id}, &.{&Position{
+        .x = 1.0,
+        .y = 2.0,
+    }});
+
+    try std.testing.expectEqual(@as(usize, 1), world.archetypes.items.len);
+    try std.testing.expectEqual(@as(usize, 1), world.entity_locations.count());
+
+    const location = world.entity_locations.get(entity).?;
+    const arch = &world.archetypes.items[location.archetype_idx];
+
+    try std.testing.expectEqual(@as(usize, 1), arch.entities.items.len);
+    try std.testing.expectEqual(entity, arch.entities.items[location.row_id]);
+}
+
+test "World stores component data in archetype column" {
+    const Position = struct { x: f32, y: f32 };
+
+    var world = World.init(std.testing.allocator);
+    defer world.deinit();
+
+    const entity = world.create_entity();
+
+    const comp_id = try world.get_or_register_comp(Position);
+
+    try world.spawn(entity, &.{comp_id}, &.{&Position{
+        .x = 3.0,
+        .y = 4.0,
+    }});
+
+    const location = world.entity_locations.get(entity).?;
+    const arch = &world.archetypes.items[location.archetype_idx];
+
+    const position_id = try world.get_or_register_comp(Position);
+    const column = arch.columns.getPtr(position_id).?;
+    const stored = column.get(Position, location.row_id);
+
+    try std.testing.expectEqual(@as(f32, 3.0), stored.x);
+    try std.testing.expectEqual(@as(f32, 4.0), stored.y);
+}

@@ -3,16 +3,16 @@ const util = @import("../util.zig");
 
 const Allocator = std.mem.Allocator;
 const Alignment = std.mem.Alignment;
-const ComponentInfo = @import("component.zig").ComponentInfo;
+const ComponentMeta = @import("component.zig").ComponentMeta;
 
 pub const Column = struct {
     raw_bytes: [*]u8,
     count: usize,
     cap: usize,
     allocator: Allocator,
-    component_info: ComponentInfo,
+    component_info: ComponentMeta,
 
-    pub fn init(allocator: Allocator, component_info: ComponentInfo) !Column {
+    pub fn init(allocator: Allocator, component_info: ComponentMeta) !Column {
         const initial_cap = 8;
         const slice = try util.alloc_aligned_bytes(allocator, component_info.alignment, component_info.size * initial_cap);
 
@@ -87,7 +87,7 @@ pub const Column = struct {
 
 test "Column basic operations and memory safety" {
     const Position = struct { x: f32, y: f32 };
-    const comp_info: ComponentInfo = .{
+    const comp_info: ComponentMeta = .{
         .alignment = std.mem.Alignment.of(Position),
         .size = @sizeOf(Position),
         .id = 1,
@@ -101,32 +101,24 @@ test "Column basic operations and memory safety" {
 
     try testing.expectEqual(0, col.count);
 
-    // 1. Test Add
     try col.add(&Position{ .x = 1.0, .y = 2.0 });
     try col.add(&Position{ .x = 3.0, .y = 4.0 });
     try col.add(&Position{ .x = 5.0, .y = 6.0 });
 
     try testing.expectEqual(3, col.count);
 
-    // 2. Test Get and Mutate
     const p1 = col.get(Position, 0);
     try testing.expectEqual(1.0, p1.x);
 
-    // Mutate the value directly in the buffer
     p1.x = 10.0;
     try testing.expectEqual(10.0, col.get(Position, 0).x);
 
-    // 3. Test Remove (Swap and Pop)
-    // Deleting index 0. The element at index 2 (5.0, 6.0) should take its place.
     col.remove(0);
 
     try testing.expectEqual(2, col.count);
     try testing.expectEqual(5.0, col.get(Position, 0).x); // Validates the swap
     try testing.expectEqual(3.0, col.get(Position, 1).x); // Validates untouched data
 
-    // 4. Test Dynamic Resizing
-    // Capacity starts at 8. We currently have 2 elements.
-    // Adding 7 more will push count to 9, triggering a resize.
     var i: usize = 0;
     while (i < 7) : (i += 1) {
         try col.add(&Position{ .x = @floatFromInt(i), .y = 0.0 });
