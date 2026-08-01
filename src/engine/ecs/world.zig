@@ -91,11 +91,7 @@ pub const World = struct {
     }
 
     pub fn get_or_register_archetype(self: *World, comp_ids: []const ComponentId) !usize {
-        var mask: ArchetypeMask = 0;
-
-        for (comp_ids) |comp_id| {
-            mask |= @as(u64, 1) << @as(u6, @intCast(comp_id));
-        }
+        const mask: ArchetypeMask = ecs_archetype.mask_of(comp_ids);
 
         for (self.archetypes.items, 0..) |*arch, i| {
             if (arch.mask == mask) {
@@ -115,12 +111,6 @@ pub const World = struct {
     }
 
     pub fn spawn(self: *World, entity: Entity, comp_ids: []const ComponentId, comp_data: []const *const anyopaque) !void {
-        var mask: ArchetypeMask = 0;
-
-        for (comp_ids) |comp_id| {
-            mask |= @as(u64, 1) << @as(u6, @intCast(comp_id));
-        }
-
         const arche_idx = try self.get_or_register_archetype(comp_ids);
         const arche = &self.archetypes.items[arche_idx];
         const row_idx = try arche.add_entity(entity, comp_ids, comp_data);

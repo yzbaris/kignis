@@ -6,16 +6,16 @@ pub const Camera = struct {
     distance: f32,
     height: f32 = 10,
 
-    pub fn init_for_tps(pos: rl.Vector3) Camera {
+    pub fn init_for_tps(options: CameraOptions) Camera {
         var cam: rl.Camera = undefined;
 
-        cam.position = pos;
+        cam.position = .init(options.x, options.y, options.z);
         cam.target = .init(0, 0, 0);
         cam.up = .init(0, 1, 0);
-        cam.fovy = 15;
+        cam.fovy = 45;
         cam.projection = .perspective;
 
-        return Camera{ .cam = cam, .mode = .first_person, .distance = 50 };
+        return Camera{ .cam = cam, .mode = .free, .distance = 500 };
     }
 
     pub fn set_target(self: *Camera, target: rl.Vector3, forward: rl.Vector3) void {
@@ -48,4 +48,10 @@ pub const Camera = struct {
         const forw = self.forward_normalized();
         return .{ .x = forw.z, .y = 0, .z = forw.x };
     }
+};
+
+const CameraOptions = struct {
+    x: f32 = 10,
+    y: f32 = 10,
+    z: f32 = 10,
 };

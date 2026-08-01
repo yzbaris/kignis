@@ -1,16 +1,18 @@
 const std = @import("std");
 const ecs_world = @import("world.zig");
-const archetype = @import("archetype.zig");
+const ecs_archetype = @import("archetype.zig");
+
+const ComponentId = @import("component.zig").ComponentId;
 
 const World = ecs_world.World;
-const Mask = archetype.ArchetypeMask;
-const Archetype = archetype.Archetype;
+const Mask = ecs_archetype.ArchetypeMask;
+const Archetype = ecs_archetype.Archetype;
 
 pub const QueryIterator = struct {
     world: *World,
     mask: Mask,
-    idx: usize = 0,
-    row_idx: usize = 0,
+    idx: usize,
+    row_idx: usize,
 
     pub fn init(world: *World, mask: Mask) QueryIterator {
         return .{
@@ -50,6 +52,14 @@ pub const QueryIterator = struct {
 pub const QueryResult = struct {
     archetype: *Archetype,
     row_idx: usize,
+
+    pub fn get(self: *QueryResult, comp_id: ComponentId, comptime T: type) *T {
+        return self.archetype.columns.getPtr(comp_id).?.get(T, self.row_idx);
+    }
+
+    pub fn get_const(self: *const QueryResult, comp_id: ComponentId, comptime T: type) *const T {
+        return self.archetype.columns.getPtr(comp_id).?.get(T, self.row_idx);
+    }
 };
 
 test "basic  query iterator" {
@@ -70,7 +80,7 @@ test "basic  query iterator" {
         }});
     }
 
-    const mask = @as(u64, 1) << @as(u6, @intCast(comp_id));
+    const mask = ecs_archetype.mask_of(&.{comp_id});
     var query_it: QueryIterator = .init(&world, mask);
 
     const res_1 = query_it.next();

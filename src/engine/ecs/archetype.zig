@@ -92,6 +92,14 @@ pub const Archetype = struct {
     }
 };
 
+pub fn mask_of(comp_ids: []const ComponentId) ArchetypeMask {
+    var mask: ArchetypeMask = 0;
+    for (comp_ids) |id| {
+        mask |= @as(ArchetypeMask, 1) << @as(u6, @intCast(id));
+    }
+    return mask;
+}
+
 test "Archetype stores multiple component columns" {
     const testing = std.testing;
 

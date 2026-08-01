@@ -5,6 +5,8 @@ pub const Config = @import("config.zig");
 pub const Debug = @import("debug.zig");
 pub const App = @import("app.zig").App;
 pub const AssetManager = @import("assets/asset_manager.zig");
+pub const Query = @import("ecs/query.zig");
+pub const Archetype = @import("ecs/archetype.zig");
 
 pub const AnimationLibrary = Animations.AnimationLibrary;
 pub const AnimationStateMachine = Animations.AnimationStateMachine;
@@ -16,3 +18,4 @@ pub const Terrain = @import("terrain.zig").Terrain;
 pub const Engine = @import("engine.zig").Engine;
 pub const Entity = @import("ecs/entity.zig").Entity;
 pub const ComponentId = @import("ecs/component.zig").ComponentId;
+pub const World = @import("ecs/world.zig").World;
