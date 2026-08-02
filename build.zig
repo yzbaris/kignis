@@ -1,6 +1,7 @@
 const std = @import("std");
 
-pub fn build(b: *std.Build) void {
+pub fn build(b: *std.Build) !void {
+    const io = b.graph.io;
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
@@ -12,6 +13,8 @@ pub fn build(b: *std.Build) void {
     const raygui = raylib_dep.module("raygui");
     const raylib_artifact = raylib_dep.artifact("raylib");
 
+    const check_step = b.step("check", "Check app and editor compile");
+
     const engine = b.addModule("engine", .{
         .root_source_file = b.path("src/engine/root.zig"),
         .target = target,
@@ -19,18 +22,44 @@ pub fn build(b: *std.Build) void {
     });
     engine.addImport("raylib", raylib);
 
-    const app = b.addExecutable(.{
-        .name = "kignis",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("src/app/main.zig"),
-            .target = target,
-            .optimize = optimize,
-        }),
-    });
-    addRaylib(b, app, raylib_artifact);
-    app.root_module.addImport("engine", engine);
-    app.root_module.addImport("raylib", raylib);
-    b.installArtifact(app);
+    const examples_dir = std.Io.Dir.cwd().openDir(io, "examples", .{ .iterate = true }) catch |err| {
+        std.debug.print("Failed to open directory: {}\n", .{err});
+        return;
+    };
+    defer examples_dir.close(io);
+
+    var it = examples_dir.iterate();
+    while (try it.next(io)) |entry| {
+        if (entry.kind != .directory) continue;
+
+        const main_rel = try std.fs.path.join(b.allocator, &.{ entry.name, "main.zig" });
+        examples_dir.access(io, main_rel, .{}) catch continue; // skip dirs without a main.zig
+
+        const example = b.addExecutable(.{
+            .name = entry.name,
+            .root_module = b.createModule(.{
+                .root_source_file = b.path(b.pathJoin(&.{ "examples", entry.name, "main.zig" })),
+                .target = target,
+                .optimize = optimize,
+            }),
+        });
+        addRaylib(b, example, raylib_artifact);
+        example.root_module.addImport("engine", engine);
+        example.root_module.addImport("raylib", raylib);
+        b.installArtifact(example);
+
+        const run_example = b.addRunArtifact(example);
+        run_example.step.dependOn(b.getInstallStep());
+        if (b.args) |args| {
+            run_example.addArgs(args);
+        }
+
+        const step_name = try std.fmt.allocPrint(b.allocator, "run-{s}", .{entry.name});
+        const step_desc = try std.fmt.allocPrint(b.allocator, "Run the {s} example", .{entry.name});
+        b.step(step_name, step_desc).dependOn(&run_example.step);
+
+        check_step.dependOn(&example.step);
+    }
 
     const editor = b.addExecutable(.{
         .name = "kignis-editor",
@@ -46,23 +75,12 @@ pub fn build(b: *std.Build) void {
     editor.root_module.addImport("raygui", raygui);
     b.installArtifact(editor);
 
-    const run_app = b.addRunArtifact(app);
-    run_app.step.dependOn(b.getInstallStep());
-    if (b.args) |args| {
-        run_app.addArgs(args);
-    }
-
-    const run_step = b.step("run", "Run the game app");
-    run_step.dependOn(&run_app.step);
-
     const run_editor = b.addRunArtifact(editor);
     run_editor.step.dependOn(b.getInstallStep());
 
     const editor_step = b.step("editor", "Run the editor");
     editor_step.dependOn(&run_editor.step);
 
-    const check_step = b.step("check", "Check app and editor compile");
-    check_step.dependOn(&app.step);
     check_step.dependOn(&editor.step);
 
     const engine_test_module = b.createModule(.{

@@ -8,14 +8,17 @@ pub const AssetManager = @import("assets/asset_manager.zig");
 pub const Query = @import("ecs/query.zig");
 pub const Archetype = @import("ecs/archetype.zig");
 
+const Common = @import("common.zig");
+const Components = @import("components.zig");
+
 pub const AnimationLibrary = Animations.AnimationLibrary;
 pub const AnimationStateMachine = Animations.AnimationStateMachine;
 pub const AssetBank = AssetLoader.AssetBank;
 pub const Camera = @import("camera.zig").Camera;
-pub const Player = @import("player.zig").Player;
-pub const Scene = @import("scene.zig").Scene;
 pub const Terrain = @import("terrain.zig").Terrain;
 pub const Engine = @import("engine.zig").Engine;
 pub const Entity = @import("ecs/entity.zig").Entity;
 pub const ComponentId = @import("ecs/component.zig").ComponentId;
 pub const World = @import("ecs/world.zig").World;
+pub const Vector3 = Common.Vector3;
+pub const Transform = Components.Transform;

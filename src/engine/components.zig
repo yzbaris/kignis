@@ -1,10 +1,11 @@
 const rl = @import("raylib");
-const AssetId = @import("../assets/asset_manager.zig").AssetId;
+const AssetId = @import("assets/asset_manager.zig").AssetId;
+const Vector3 = @import("common.zig").Vector3;
 
 pub const Transform = struct {
-    position: rl.Vector3 = .zero(),
-    rotation: rl.Vector3 = .zero(),
-    scale: rl.Vector3 = .init(1.0, 1.0, 1.0),
+    position: Vector3 = .zero(),
+    rotation: Vector3 = .zero(),
+    scale: Vector3 = .init(1.0, 1.0, 1.0),
 };
 
 pub const Model = struct {
