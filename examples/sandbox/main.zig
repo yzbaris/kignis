@@ -4,7 +4,6 @@ const kignis_engine = @import("engine");
 
 const Config = kignis_engine.Config;
 const AssetBank = kignis_engine.AssetBank;
-const Scene = kignis_engine.Scene;
 const App = kignis_engine.App;
 const Engine = kignis_engine.Engine;
 const ComponentId = kignis_engine.ComponentId;
