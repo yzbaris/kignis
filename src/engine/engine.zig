@@ -1,4 +1,5 @@
 const std = @import("std");
+const rl = @import("raylib");
 const AssetManager = @import("assets/asset_manager.zig").AssetManager;
 const World = @import("ecs/world.zig").World;
 const Camera = @import("camera.zig").Camera;
@@ -40,5 +41,9 @@ pub const Engine = struct {
         for (self.systems.items) |system| {
             try system(self);
         }
+    }
+
+    pub fn get_frame_time(_: *Engine) f32 {
+        return rl.getFrameTime();
     }
 };

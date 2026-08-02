@@ -53,7 +53,7 @@ pub const QueryResult = struct {
     archetype: *Archetype,
     row_idx: usize,
 
-    pub fn get(self: *QueryResult, comp_id: ComponentId, comptime T: type) *T {
+    pub fn get(self: *const QueryResult, comp_id: ComponentId, comptime T: type) *T {
         return self.archetype.columns.getPtr(comp_id).?.get(T, self.row_idx);
     }
 

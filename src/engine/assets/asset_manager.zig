@@ -53,6 +53,14 @@ pub const AssetManager = struct {
         return self._id;
     }
 
+    pub fn load_model_instance(self: *AssetManager, file_path: []const u8) !AssetId {
+        self._id += 1;
+        const model = try assets.load_model(file_path, self.allocator);
+        try self.model_registry.put(self._id, .{ .model = model });
+
+        return self._id;
+    }
+
     pub fn get_model(self: *AssetManager, id: AssetId) !Model {
         return self.model_registry.get(id) orelse return error.ModelNotFound;
     }

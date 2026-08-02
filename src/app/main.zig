@@ -9,11 +9,16 @@ const App = kignis_engine.App;
 const Engine = kignis_engine.Engine;
 const ComponentId = kignis_engine.ComponentId;
 const Model = kignis_engine.AssetManager.Model;
+const Animation = kignis_engine.AssetManager.Animation;
 const Query = kignis_engine.Query;
 const World = kignis_engine.World;
 const Archetype = kignis_engine.Archetype;
 
-const Transform = struct { x: f32, y: f32, z: f32 };
+const Transform = struct { x: f32, y: f32, z: f32, scale: f32 = 1.0 };
+const Velocity = struct { speed: f32, acc: f32 };
+
+const StaticRenderable = struct { model: Model };
+const AnimatedRenderable = struct { model: Model, animation: Animation, anim_idx: usize = 0, anim_frame: f32 = 0, anim_speed: f32 = 30 };
 
 pub fn main(init: std.process.Init) !void {
     _ = init;
@@ -33,26 +38,65 @@ pub fn main(init: std.process.Init) !void {
     var world: *World = &kignis.world;
 
     const comp_tr = try world.get_or_register_comp(Transform);
-    const comp_model = try world.get_or_register_comp(Model);
+    const comp_static_renderable = try world.get_or_register_comp(StaticRenderable);
+    const comp_anim_renderable = try world.get_or_register_comp(AnimatedRenderable);
+    const comp_velocity = try world.get_or_register_comp(Velocity);
 
-    try kignis.add_system(render_system);
+    try kignis.add_system(render_static_system);
+    try kignis.add_system(render_animated_system);
+    try kignis.add_system(move_system);
+    try kignis.add_system(animation_system);
 
-    const mage_model_id = try kignis.asset_manager.load_model("assets/models/Mage.glb");
+    for (0..5) |i| {
+        const mage_model_id = try kignis.asset_manager.load_model_instance("assets/models/Mage.glb");
+        const pos: f32 = @floatFromInt(i);
+        const player = world.create_entity();
+        const player_comp_ids = [_]ComponentId{ comp_tr, comp_static_renderable, comp_velocity };
+        const player_comp_data_list = [_]*const anyopaque{
+            &Transform{
+                .x = pos,
+                .y = 0,
+                .z = pos,
+            },
+            &StaticRenderable{
+                .model = try kignis.asset_manager.get_model(mage_model_id),
+            },
+            &Velocity{
+                .speed = pos / 10,
+                .acc = pos / 100,
+            },
+        };
 
-    const player = world.create_entity();
-    const player_comp_ids = [_]ComponentId{ comp_tr, comp_model };
-    const player_comp_data_list = [_]*const anyopaque{
-        &Transform{
-            .x = 0,
-            .y = 0,
-            .z = 0,
-        },
-        &try kignis.asset_manager.get_model(mage_model_id),
-    };
+        try world.spawn(player, &player_comp_ids, &player_comp_data_list);
+    }
 
-    try world.spawn(player, &player_comp_ids, &player_comp_data_list);
+    for (5..10) |i| {
+        const mage_model_id = try kignis.asset_manager.load_model_instance("assets/models/Mage.glb");
+        const mage_anim_id = try kignis.asset_manager.load_animations("assets/animations/Untitled.glb");
+        const pos: f32 = @floatFromInt(i);
+        const player = world.create_entity();
+        const player_comp_ids = [_]ComponentId{ comp_tr, comp_anim_renderable, comp_velocity };
+        const player_comp_data_list = [_]*const anyopaque{
+            &Transform{
+                .x = pos,
+                .y = 0,
+                .z = pos,
+            },
+            &AnimatedRenderable{
+                .model = try kignis.asset_manager.get_model(mage_model_id),
+                .animation = try kignis.asset_manager.get_animation(mage_anim_id),
+                .anim_idx = i,
+            },
+            &Velocity{
+                .speed = pos / 10,
+                .acc = pos / 100,
+            },
+        };
 
-    kignis.camera.set_target(.{ .x = 0, .y = 0, .z = 0 }, .{ .x = 0, .y = 1, .z = 0 });
+        try world.spawn(player, &player_comp_ids, &player_comp_data_list);
+    }
+
+    //kignis.camera.set_target(.{ .x = 0, .y = 0, .z = 0 }, .{ .x = 0, .y = 1, .z = 0 });
 
     while (!App.is_running()) {
         rl.clearBackground(.white);
@@ -63,10 +107,10 @@ pub fn main(init: std.process.Init) !void {
     }
 }
 
-pub fn render_system(engine: *Engine) anyerror!void {
+pub fn render_static_system(engine: *Engine) anyerror!void {
     const comp_tr: ComponentId = try engine.world.get_or_register_comp(Transform);
-    const comp_model: ComponentId = try engine.world.get_or_register_comp(Model);
-    const mask = Archetype.mask_of(&.{ comp_tr, comp_model });
+    const comp_static_renderable: ComponentId = try engine.world.get_or_register_comp(StaticRenderable);
+    const mask = Archetype.mask_of(&.{ comp_tr, comp_static_renderable });
 
     var query: Query.QueryIterator = .init(&engine.world, mask);
 
@@ -75,8 +119,70 @@ pub fn render_system(engine: *Engine) anyerror!void {
 
     while (query.next()) |res| {
         const tr = res.get_const(comp_tr, Transform);
-        const model = res.get_const(comp_model, Model);
+        const renderable = res.get_const(comp_static_renderable, StaticRenderable);
 
-        rl.drawModel(model.model, .init(tr.x, tr.y, tr.z), 1.0, .white);
+        rl.drawModel(renderable.model.model, .init(tr.x, tr.y, tr.z), tr.scale, .white);
+    }
+}
+
+pub fn render_animated_system(engine: *Engine) anyerror!void {
+    const comp_tr: ComponentId = try engine.world.get_or_register_comp(Transform);
+    const comp_anim_renderable: ComponentId = try engine.world.get_or_register_comp(AnimatedRenderable);
+    const mask = Archetype.mask_of(&.{ comp_tr, comp_anim_renderable });
+
+    var query: Query.QueryIterator = .init(&engine.world, mask);
+
+    rl.beginMode3D(engine.camera.cam);
+    defer rl.endMode3D();
+
+    while (query.next()) |res| {
+        const tr = res.get_const(comp_tr, Transform);
+        const renderable = res.get_const(comp_anim_renderable, AnimatedRenderable);
+
+        rl.updateModelAnimation(renderable.model.model, renderable.animation.animations[renderable.anim_idx], renderable.anim_frame);
+        rl.drawModel(renderable.model.model, .init(tr.x, tr.y, tr.z), tr.scale, .white);
+    }
+}
+
+pub fn animation_system(engine: *Engine) anyerror!void {
+    const comp_anim_renderable: ComponentId = try engine.world.get_or_register_comp(AnimatedRenderable);
+
+    const mask = Archetype.mask_of(&.{comp_anim_renderable});
+
+    var query: Query.QueryIterator = .init(&engine.world, mask);
+
+    while (query.next()) |res| {
+        var renderable = res.get(comp_anim_renderable, AnimatedRenderable);
+
+        renderable.anim_frame += renderable.anim_speed * engine.get_frame_time();
+        if (renderable.anim_frame > @as(f32, @floatFromInt(renderable.animation.animations[renderable.anim_idx].keyframeCount))) {
+            renderable.anim_frame = 0;
+        }
+    }
+}
+
+pub fn move_system(engine: *Engine) anyerror!void {
+    const comp_tr: ComponentId = try engine.world.get_or_register_comp(Transform);
+    const comp_velocity: ComponentId = try engine.world.get_or_register_comp(Velocity);
+
+    const mask = Archetype.mask_of(&.{ comp_tr, comp_velocity });
+
+    var query: Query.QueryIterator = .init(&engine.world, mask);
+
+    while (query.next()) |res| {
+        var tr = res.get(comp_tr, Transform);
+        var velocity = res.get(comp_velocity, Velocity);
+        const delta_time = rl.getFrameTime();
+
+        if (velocity.acc > 0) {
+            velocity.speed += velocity.acc * delta_time;
+            velocity.acc -= delta_time;
+        }
+
+        if (velocity.speed > 0) {
+            tr.x += velocity.speed * delta_time;
+            tr.y += velocity.speed * delta_time;
+            tr.z += velocity.speed * delta_time;
+        }
     }
 }
