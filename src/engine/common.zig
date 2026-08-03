@@ -1,3 +1,5 @@
+const rl = @import("raylib");
+
 pub const Vector3 = struct {
     x: f32,
     y: f32,
@@ -11,3 +13,7 @@ pub const Vector3 = struct {
         return .{ .x = 0, .y = 0, .z = 0 };
     }
 };
+
+pub fn to_rl_vec3(from: Vector3) rl.Vector3 {
+    return .{ .x = from.x, .y = from.y, .z = from.z };
+}

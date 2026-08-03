@@ -23,7 +23,7 @@ pub const Engine = struct {
             }),
             .world = .init(allocator),
             .systems = .empty,
-            .camera = .init_for_tps(.{}),
+            .camera = .init(.{ .pos = .init(10, 10, 10) }),
         };
     }
 
@@ -37,7 +37,6 @@ pub const Engine = struct {
     }
 
     pub fn run_systems(self: *Engine) !void {
-        self.camera.update(0);
         for (self.systems.items) |system| {
             try system(self);
         }

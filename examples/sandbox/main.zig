@@ -116,8 +116,8 @@ pub fn render_static_system(engine: *Engine) anyerror!void {
 
     var query: Query.QueryIterator = .init(&engine.world, mask);
 
-    rl.beginMode3D(engine.camera.cam);
-    defer rl.endMode3D();
+    engine.camera.begin_capture();
+    defer engine.camera.end_capture();
 
     while (query.next()) |res| {
         const tr = res.get_const(comp_tr, Transform);
@@ -134,8 +134,8 @@ pub fn render_animated_system(engine: *Engine) anyerror!void {
 
     var query: Query.QueryIterator = .init(&engine.world, mask);
 
-    rl.beginMode3D(engine.camera.cam);
-    defer rl.endMode3D();
+    engine.camera.begin_capture();
+    defer engine.camera.end_capture();
 
     while (query.next()) |res| {
         const tr = res.get_const(comp_tr, Transform);

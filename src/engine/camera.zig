@@ -1,57 +1,90 @@
 const rl = @import("raylib");
 
+const common = @import("common.zig");
+const Vector3 = common.Vector3;
+
 pub const Camera = struct {
-    cam: rl.Camera,
-    mode: rl.CameraMode,
-    distance: f32,
-    height: f32 = 10,
+    _cam: RlCamera,
+    target: Vector3,
+    pos: Vector3,
 
-    pub fn init_for_tps(options: CameraOptions) Camera {
-        var cam: rl.Camera = undefined;
-
-        cam.position = .init(options.x, options.y, options.z);
-        cam.target = .init(0, 0, 0);
-        cam.up = .init(0, 1, 0);
-        cam.fovy = 45;
-        cam.projection = .perspective;
-
-        return Camera{ .cam = cam, .mode = .free, .distance = 500 };
-    }
-
-    pub fn set_target(self: *Camera, target: rl.Vector3, forward: rl.Vector3) void {
-        if (self.mode != .first_person) return;
-        //self.cam.position = target.add(.{ .x = 10, .y = 10, .z = 10 });
-        self.cam.target = target;
-
-        const desired_position = rl.Vector3{
-            .x = target.x - forward.x * self.distance,
-            .y = target.y + self.height,
-            .z = target.z - forward.z * self.distance,
+    pub fn init(options: CameraOptions) Camera {
+        return Camera{
+            ._cam = .init(options),
+            .pos = options.pos,
+            .target = options.target,
         };
-
-        self.cam.position = self.cam.position.lerp(desired_position, 8.0 * rl.getFrameTime());
     }
 
-    pub fn update(self: *Camera, _: f32) void {
-        if (rl.isKeyPressed(.f)) {
-            self.mode = .free;
-        }
-
-        self.cam.update(self.mode);
+    pub fn look_at(self: *Camera, target: Vector3) void {
+        self.target = target;
+        self._cam.look_at(target);
     }
 
-    pub fn forward_normalized(self: *Camera) rl.Vector3 {
-        return self.cam.target.normalize();
+    pub fn set_pos(self: *Camera, pos: Vector3) void {
+        self.pos = pos;
+        self._cam.update_pos(pos);
     }
 
-    pub fn right(self: *Camera) rl.Vector3 {
-        const forw = self.forward_normalized();
-        return .{ .x = forw.z, .y = 0, .z = forw.x };
+    pub fn begin_capture(self: *Camera) void {
+        self._cam.begin_3d_mode();
+    }
+
+    pub fn end_capture(self: *Camera) void {
+        self._cam.end_3d_mode();
     }
 };
 
 const CameraOptions = struct {
-    x: f32 = 10,
-    y: f32 = 10,
-    z: f32 = 10,
+    pos: Vector3,
+    fovy: f32 = 45,
+    up: Vector3 = .init(0, 1, 0),
+    mode: CameraMode = .custom,
+    target: Vector3 = .zero(),
+};
+
+pub const CameraMode = enum(i32) {
+    custom = 0,
+    free = 1,
+    orbital = 2,
+    first_person = 3,
+    third_person = 4,
+};
+
+pub fn to_rl_cam_mode(self: CameraMode) rl.CameraMode {
+    return @enumFromInt(@intFromEnum(self));
+}
+
+const RlCamera = struct {
+    cam: rl.Camera,
+    mode: rl.CameraMode,
+    pub fn init(options: CameraOptions) RlCamera {
+        var cam: rl.Camera = undefined;
+
+        cam.position = common.to_rl_vec3(options.pos);
+        cam.target = .init(0, 0, 0);
+        cam.up = common.to_rl_vec3(options.up);
+        cam.fovy = options.fovy;
+        cam.projection = .perspective;
+        return .{
+            .cam = cam,
+            .mode = to_rl_cam_mode(options.mode),
+        };
+    }
+
+    pub fn look_at(self: *RlCamera, target: Vector3) void {
+        self.cam.target = common.to_rl_vec3(target);
+    }
+
+    pub fn update_pos(self: *RlCamera, pos: Vector3) void {
+        self.cam.position = common.to_rl_vec3(pos);
+    }
+
+    pub fn begin_3d_mode(self: *RlCamera) void {
+        rl.beginMode3D(self.cam);
+    }
+
+    pub fn end_3d_mode(_: *RlCamera) void {
+        rl.endMode3D();
+    }
 };
