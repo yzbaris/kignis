@@ -35,3 +35,7 @@ pub fn load_shader(allocator: std.mem.Allocator, vs_path: ?[]const u8, fs_path: 
 
     return try rl.loadShader(vs_path_z, fs_path_z);
 }
+
+pub fn load_texture(file_path: []const u8) !void {
+    return try rl.loadTexture(file_path);
+}

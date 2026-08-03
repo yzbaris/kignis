@@ -1,5 +1,10 @@
 const rl = @import("raylib");
-const AssetId = @import("assets/asset_manager.zig").AssetId;
+
+const asset_manager = @import("assets/asset_manager.zig");
+
+const Model = asset_manager.Model;
+const Animation = asset_manager.Animation;
+const AssetId = asset_manager.AssetId;
 const Vector3 = @import("common.zig").Vector3;
 
 pub const Transform = struct {
@@ -8,14 +13,15 @@ pub const Transform = struct {
     scale: Vector3 = .init(1.0, 1.0, 1.0),
 };
 
-pub const Model = struct {
-    model_id: AssetId,
+pub const StaticRenderable = struct {
+    model: Model,
+    tint: rl.Color = .white,
 };
 
-pub const AnimatedModel = struct {
-    animation_id: AssetId,
-    curr_anim_idx: usize,
-    frame: u32 = 0,
-    speed: f32 = 60,
-    playing: bool,
+pub const AnimatedRenderable = struct {
+    model: Model,
+    animation: Animation,
+    anim_idx: usize = 0,
+    anim_frame: f32 = 0,
+    anim_speed: f32 = 30,
 };

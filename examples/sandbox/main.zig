@@ -12,12 +12,11 @@ const Animation = kignis_engine.AssetManager.Animation;
 const Query = kignis_engine.Query;
 const World = kignis_engine.World;
 const Archetype = kignis_engine.Archetype;
+const StaticRenderable = kignis_engine.StaticRenderable;
+const AnimatedRenderable = kignis_engine.AnimtedRenderable;
+const Transform = kignis_engine.Transform;
 
-const Transform = struct { x: f32, y: f32, z: f32, scale: f32 = 1.0 };
 const Velocity = struct { speed: f32, acc: f32 };
-
-const StaticRenderable = struct { model: Model };
-const AnimatedRenderable = struct { model: Model, animation: Animation, anim_idx: usize = 0, anim_frame: f32 = 0, anim_speed: f32 = 30 };
 
 pub fn main(init: std.process.Init) !void {
     _ = init;
@@ -53,9 +52,11 @@ pub fn main(init: std.process.Init) !void {
         const player_comp_ids = [_]ComponentId{ comp_tr, comp_static_renderable, comp_velocity };
         const player_comp_data_list = [_]*const anyopaque{
             &Transform{
-                .x = pos,
-                .y = 0,
-                .z = pos,
+                .position = .{
+                    .x = pos,
+                    .y = 0,
+                    .z = pos,
+                },
             },
             &StaticRenderable{
                 .model = try kignis.asset_manager.get_model(mage_model_id),
@@ -77,9 +78,11 @@ pub fn main(init: std.process.Init) !void {
         const player_comp_ids = [_]ComponentId{ comp_tr, comp_anim_renderable, comp_velocity };
         const player_comp_data_list = [_]*const anyopaque{
             &Transform{
-                .x = pos,
-                .y = 0,
-                .z = pos,
+                .position = .{
+                    .x = pos,
+                    .y = 0,
+                    .z = pos,
+                },
             },
             &AnimatedRenderable{
                 .model = try kignis.asset_manager.get_model(mage_model_id),
@@ -120,7 +123,7 @@ pub fn render_static_system(engine: *Engine) anyerror!void {
         const tr = res.get_const(comp_tr, Transform);
         const renderable = res.get_const(comp_static_renderable, StaticRenderable);
 
-        rl.drawModel(renderable.model.model, .init(tr.x, tr.y, tr.z), tr.scale, .white);
+        rl.drawModel(renderable.model.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, .white);
     }
 }
 
@@ -139,7 +142,7 @@ pub fn render_animated_system(engine: *Engine) anyerror!void {
         const renderable = res.get_const(comp_anim_renderable, AnimatedRenderable);
 
         rl.updateModelAnimation(renderable.model.model, renderable.animation.animations[renderable.anim_idx], renderable.anim_frame);
-        rl.drawModel(renderable.model.model, .init(tr.x, tr.y, tr.z), tr.scale, .white);
+        rl.drawModel(renderable.model.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, .white);
     }
 }
 
@@ -179,9 +182,9 @@ pub fn move_system(engine: *Engine) anyerror!void {
         }
 
         if (velocity.speed > 0) {
-            tr.x += velocity.speed * delta_time;
-            tr.y += velocity.speed * delta_time;
-            tr.z += velocity.speed * delta_time;
+            tr.position.x += velocity.speed * delta_time;
+            tr.position.y += velocity.speed * delta_time;
+            tr.position.z += velocity.speed * delta_time;
         }
     }
 }
