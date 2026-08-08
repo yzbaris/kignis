@@ -46,6 +46,14 @@ pub const World = struct {
         self.entity_locations.deinit();
     }
 
+    pub fn clear(self: *World) void {
+        self.deinit();
+
+        self.archetypes = .empty;
+        self.entity_locations = .init(self.allocator);
+        self.component_registry = .init(self.allocator);
+    }
+
     pub fn create_entity(self: *World) Entity {
         const curr_entity = self.next_entity;
 

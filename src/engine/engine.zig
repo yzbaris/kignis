@@ -37,6 +37,7 @@ pub const Engine = struct {
     }
 
     pub fn run_systems(self: *Engine) !void {
+        self.camera.update();
         for (self.systems.items) |system| {
             try system(self);
         }

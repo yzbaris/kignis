@@ -26,12 +26,26 @@ pub const Camera = struct {
         self._cam.update_pos(pos);
     }
 
+    pub fn frame(self: *Camera, center: Vector3, dir: Vector3, size: f32, fill: f32) void {
+        const distance = size * fill;
+        self.set_pos(center.add(dir.normalized().mult(distance)));
+        self.look_at(center);
+    }
+
     pub fn begin_capture(self: *Camera) void {
         self._cam.begin_3d_mode();
     }
 
     pub fn end_capture(self: *Camera) void {
         self._cam.end_3d_mode();
+    }
+
+    pub fn update_cam_mode(self: *Camera, mode: CameraMode) void {
+        self._cam.update_cam_mode(mode);
+    }
+
+    pub fn update(self: *Camera) void {
+        self._cam.update();
     }
 };
 
@@ -70,6 +84,14 @@ const RlCamera = struct {
             .cam = cam,
             .mode = to_rl_cam_mode(options.mode),
         };
+    }
+
+    pub fn update(self: *RlCamera) void {
+        self.cam.update(self.mode);
+    }
+
+    pub fn update_cam_mode(self: *RlCamera, mode: CameraMode) void {
+        self.mode = to_rl_cam_mode(mode);
     }
 
     pub fn look_at(self: *RlCamera, target: Vector3) void {
