@@ -3,6 +3,7 @@ const component = @import("component.zig");
 
 const Entity = @import("entity.zig").Entity;
 const ComponentId = component.ComponentId;
+const ComponentDataPtr = component.ComponentDataPtr;
 const ComponentMeta = component.ComponentMeta;
 const Column = @import("column.zig").Column;
 
@@ -58,7 +59,7 @@ pub const Archetype = struct {
         self.mask |= @as(u64, 1) << @as(u6, @intCast(new_comp_id));
     }
 
-    pub fn add_entity(self: *Archetype, entity: Entity, component_ids: []const ComponentId, component_data: []const *const anyopaque) !usize {
+    pub fn add_entity(self: *Archetype, entity: Entity, component_ids: []const ComponentId, component_data: []const ComponentDataPtr) !usize {
         try self.entities.append(self.allocator, entity);
 
         for (component_ids, component_data) |component_id, comp_data| {

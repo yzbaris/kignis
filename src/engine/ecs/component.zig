@@ -1,6 +1,7 @@
 const std = @import("std");
 
 pub const ComponentId = u8;
+pub const ComponentDataPtr = *const anyopaque;
 
 pub const ComponentMeta = struct {
     id: ComponentId,

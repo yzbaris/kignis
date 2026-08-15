@@ -4,7 +4,6 @@ pub const Assets = @import("assets/assets.zig");
 pub const Config = @import("config.zig");
 pub const Debug = @import("debug.zig");
 pub const App = @import("app.zig").App;
-pub const AssetManager = @import("assets/asset_manager.zig");
 pub const Query = @import("ecs/query.zig");
 pub const Archetype = @import("ecs/archetype.zig");
 
@@ -14,6 +13,7 @@ const Components = @import("components.zig");
 pub const AnimationLibrary = Animations.AnimationLibrary;
 pub const AnimationStateMachine = Animations.AnimationStateMachine;
 pub const AssetBank = AssetLoader.AssetBank;
+pub const AssetManager = @import("assets/asset_manager.zig").AssetManager;
 pub const Camera = @import("camera.zig").Camera;
 pub const Engine = @import("engine.zig").Engine;
 pub const Entity = @import("ecs/entity.zig").Entity;

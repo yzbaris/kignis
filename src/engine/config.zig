@@ -16,6 +16,6 @@ pub const Config = struct {
 pub var current = Config{};
 
 pub fn load(io: Io, allocator: std.mem.Allocator) !void {
-    const parsed = try util.loadJson(Config, io, allocator, config_path);
+    const parsed = try util.load_json_file(Config, io, allocator, config_path);
     current = parsed.value;
 }

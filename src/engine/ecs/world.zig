@@ -5,6 +5,7 @@ const ecs_component = @import("component.zig");
 const Column = @import("column.zig").Column;
 const Entity = @import("entity.zig").Entity;
 const ComponentId = ecs_component.ComponentId;
+const ComponentDataPtr = ecs_component.ComponentDataPtr;
 const ComponentMeta = ecs_component.ComponentMeta;
 
 const Archetype = ecs_archetype.Archetype;
@@ -118,7 +119,7 @@ pub const World = struct {
         return self.archetypes.items.len - 1;
     }
 
-    pub fn spawn(self: *World, entity: Entity, comp_ids: []const ComponentId, comp_data: []const *const anyopaque) !void {
+    pub fn spawn(self: *World, entity: Entity, comp_ids: []const ComponentId, comp_data: []const ComponentDataPtr) !void {
         const arche_idx = try self.get_or_register_archetype(comp_ids);
         const arche = &self.archetypes.items[arche_idx];
         const row_idx = try arche.add_entity(entity, comp_ids, comp_data);

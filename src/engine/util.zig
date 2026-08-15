@@ -1,26 +1,35 @@
 const std = @import("std");
+const jsn = std.json;
 const Io = std.Io;
 const Allocator = std.mem.Allocator;
 const Alignment = std.mem.Alignment;
 
-pub fn loadJson(
+pub fn load_json_file(
     comptime T: type,
     io: Io,
     allocator: Allocator,
     path: []const u8,
-) !std.json.Parsed(T) {
-    const contents = try Io.Dir.cwd().readFileAlloc(
+) !jsn.Parsed(T) {
+    const content = try Io.Dir.cwd().readFileAlloc(
         io,
         path,
         allocator,
         .limited(1024 * 1024),
     );
-    defer allocator.free(contents);
+    defer allocator.free(content);
 
-    return try std.json.parseFromSlice(
+    return load_json_from_content(T, allocator, content);
+}
+
+pub fn load_json_from_content(
+    comptime T: type,
+    allocator: Allocator,
+    content: []u8,
+) !jsn.Parsed(T) {
+    return try jsn.parseFromSlice(
         T,
         allocator,
-        contents,
+        content,
         .{ .allocate = .alloc_always },
     );
 }
