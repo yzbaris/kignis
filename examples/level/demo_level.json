@@ -1,0 +1,109 @@
+{
+  "name": "Sokoban Demo Level",
+  "entities": [
+    {
+      "name": "conveyor-bars-sides",
+      "components": {
+        "transforms": {
+          "position": { "x": -0.4619278311729431, "y": 0.0, "z": 0.0 },
+          "rotation": { "x": 1.0391507460138932e-08, "y": 8.537736462515939e-07, "z": 3.926354043166789e-08 },
+          "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+        },
+        "static_renderables": {
+          "model_path": "assets/models/factory/conveyor-bars-sides.glb"
+        }
+      }
+    },
+    {
+      "name": "conveyor-bars-sides.001",
+      "components": {
+        "transforms": {
+          "position": { "x": 0.5380721688270631, "y": 0.0, "z": 0.0 },
+          "rotation": { "x": -8.142219984546603e-13, "y": 0.0, "z": 0.0 },
+          "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+        },
+        "static_renderables": {
+          "model_path": "assets/models/factory/conveyor-bars-sides.glb"
+        }
+      }
+    },
+    {
+      "name": "conveyor-bars-sides.002",
+      "components": {
+        "transforms": {
+          "position": { "x": 1.538072109222412, "y": 0.0, "z": 0.0 },
+          "rotation": { "x": -8.142219984546603e-13, "y": 0.0, "z": 0.0 },
+          "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+        },
+        "static_renderables": {
+          "model_path": "assets/models/factory/conveyor-bars-sides.glb"
+        }
+      }
+    },
+    {
+      "name": "top-large",
+      "components": {
+        "transforms": {
+          "position": { "x": 2.0, "y": 0.0, "z": 0.0 },
+          "rotation": { "x": 0.0, "y": -0.0, "z": 0.0 },
+          "scale": { "x": 10.0, "y": 1.0, "z": 10.0 }
+        },
+        "static_renderables": {
+          "model_path": "assets/models/factory/top-large.glb"
+        }
+      }
+    },
+    {
+      "name": "conveyor-bars-stripe-side",
+      "components": {
+        "transforms": {
+          "position": { "x": 2.538072109222412, "y": 0.0, "z": 0.0 },
+          "rotation": { "x": -6.8937459806947e-16, "y": 0.0, "z": 0.0 },
+          "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+        },
+        "static_renderables": {
+          "model_path": "assets/models/factory/conveyor-bars-stripe-side.glb"
+        }
+      }
+    },
+    {
+      "name": "conveyor",
+      "components": {
+        "transforms": {
+          "position": { "x": -0.4619278311729431, "y": 0.31787121295928955, "z": 0.0 },
+          "rotation": { "x": -6.8937459806947e-16, "y": 0.0, "z": 0.0 },
+          "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+        },
+        "static_renderables": {
+          "model_path": "assets/models/factory/conveyor.glb"
+        }
+      }
+    },
+    {
+      "name": "box-small",
+      "components": {
+        "transforms": {
+          "position": { "x": -0.46192777156829834, "y": 0.7108843326568604, "z": 0.0 },
+          "rotation": { "x": -6.8937459806947e-16, "y": 0.0, "z": 0.0 },
+          "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+        },
+        "static_renderables": {
+          "model_path": "assets/models/factory/box-small.glb"
+        }
+      }
+    },
+    {
+      "name": "cone",
+      "components": {
+        "transforms": {
+          "position": { "x": 0.5956138372421265, "y": -1.1920928955078125e-07, "z": 0.9121787548065186 },
+          "rotation": { "x": -6.8937459806947e-16, "y": 0.0, "z": 0.0 },
+          "scale": { "x": 1.0, "y": 1.0, "z": 1.0 }
+        },
+        "static_renderables": {
+          "model_path": "assets/models/factory/cone.glb"
+        }
+      }
+    }
+  ]
+}

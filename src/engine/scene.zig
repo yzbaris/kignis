@@ -2,9 +2,10 @@ const std = @import("std");
 const util = @import("util.zig");
 const ecs_component = @import("ecs/component.zig");
 
+const AssetManager = @import("asset_manager.zig").AssetManager;
 const Entity = @import("ecs/entity.zig").Entity;
 const World = @import("ecs/world.zig").World;
-const DefaultComponentSet = @import("components.zig").DefaultComponentSet;
+const DefaultSceneComponentSet = @import("components.zig").DefaultSceneComponentSet;
 const ComponentId = ecs_component.ComponentId;
 const ComponentDataPtr = ecs_component.ComponentDataPtr;
 
@@ -16,7 +17,7 @@ pub fn SceneStructure(comptime ComponentSet: type) type {
     return struct { name: []const u8, entities: []SceneEntity(ComponentSet) };
 }
 
-pub const DefaultSceneStructre = SceneStructure(DefaultComponentSet);
+pub const DefaultSceneStructre = SceneStructure(DefaultSceneComponentSet);
 
 pub fn Scene(comptime ComponentSet: type) type {
     return struct {
@@ -24,14 +25,14 @@ pub fn Scene(comptime ComponentSet: type) type {
 
         const Self = @This();
 
-        pub fn load_scene_from_json(self: Self, io: std.Io, path: []const u8, world: *World) !void {
+        pub fn load_scene_from_json(self: Self, io: std.Io, path: []const u8, world: *World, asset_manager: *AssetManager) !void {
             var parsed = try util.load_json_file(SceneStructure(ComponentSet), io, self.allocator, path);
             defer parsed.deinit();
 
-            self.load_scene(parsed.value, world);
+            try self.load_scene(parsed.value, world, asset_manager);
         }
 
-        pub fn load_scene(_: Self, scene_file: SceneStructure(ComponentSet), world: *World) void {
+        pub fn load_scene(_: Self, scene_file: SceneStructure(ComponentSet), world: *World, asset_manager: *AssetManager) !void {
             const fields = @typeInfo(ComponentSet).@"struct".fields;
 
             for (scene_file.entities) |*scene_entities| {
@@ -42,17 +43,25 @@ pub fn Scene(comptime ComponentSet: type) type {
                 inline for (fields) |field| {
                     const OptChildType = @typeInfo(field.type).optional.child;
 
-                    if (&@field(scene_entities.components, field.name)) |value_ptr| {
-                        if (value_ptr.*) |*value| {
+                    if (@field(scene_entities.components, field.name)) |*value| {
+                        if (comptime @hasDecl(OptChildType, "resolve_asset")) {
+                            const ReturnType = @typeInfo(@TypeOf(OptChildType.resolve_asset)).@"fn".return_type.?;
+                            const RuntimeChild = @typeInfo(ReturnType).error_union.payload;
+
+                            var resolved: RuntimeChild = try value.resolve_asset(asset_manager);
+                            comp_ids[count] = try world.get_or_register_comp(RuntimeChild);
+                            comp_data[count] = &resolved;
+                        } else {
                             comp_ids[count] = try world.get_or_register_comp(OptChildType);
                             comp_data[count] = value;
-                            count += 1;
                         }
+
+                        count += 1;
                     }
                 }
 
                 const entity = world.create_entity();
-                world.spawn(entity, comp_ids, comp_data);
+                try world.spawn(entity, comp_ids[0..count], comp_data[0..count]);
             }
         }
 
