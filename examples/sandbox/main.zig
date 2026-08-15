@@ -59,7 +59,7 @@ pub fn main(init: std.process.Init) !void {
                 },
             },
             &StaticRenderable{
-                .model = try kignis.asset_manager.get_model(mage_model_id),
+                .model = mage_model_id,
             },
             &Velocity{
                 .speed = pos / 10,
@@ -85,8 +85,8 @@ pub fn main(init: std.process.Init) !void {
                 },
             },
             &AnimatedRenderable{
-                .model = try kignis.asset_manager.get_model(mage_model_id),
-                .animation = try kignis.asset_manager.get_animation(mage_anim_id),
+                .model = mage_model_id,
+                .animation = mage_anim_id,
                 .anim_idx = i,
             },
             &Velocity{
@@ -123,7 +123,7 @@ pub fn render_static_system(engine: *Engine) anyerror!void {
         const tr = res.get_const(comp_tr, Transform);
         const renderable = res.get_const(comp_static_renderable, StaticRenderable);
 
-        rl.drawModel(renderable.model.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, .white);
+        rl.drawModel((try engine.asset_manager.get_model(renderable.model)).model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, .white);
     }
 }
 
@@ -141,8 +141,11 @@ pub fn render_animated_system(engine: *Engine) anyerror!void {
         const tr = res.get_const(comp_tr, Transform);
         const renderable = res.get_const(comp_anim_renderable, AnimatedRenderable);
 
-        rl.updateModelAnimation(renderable.model.model, renderable.animation.animations[renderable.anim_idx], renderable.anim_frame);
-        rl.drawModel(renderable.model.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, .white);
+        const model = try engine.asset_manager.get_model(renderable.model);
+        const animations = try engine.asset_manager.get_animation(renderable.animation);
+
+        rl.updateModelAnimation(model.model, animations[renderable.anim_idx], renderable.anim_frame);
+        rl.drawModel(model.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, .white);
     }
 }
 
@@ -155,9 +158,10 @@ pub fn animation_system(engine: *Engine) anyerror!void {
 
     while (query.next()) |res| {
         var renderable = res.get(comp_anim_renderable, AnimatedRenderable);
+        const animations = try engine.asset_manager.get_animation(renderable.animation);
 
         renderable.anim_frame += renderable.anim_speed * engine.get_frame_time();
-        if (renderable.anim_frame > @as(f32, @floatFromInt(renderable.animation.animations[renderable.anim_idx].keyframeCount))) {
+        if (renderable.anim_frame > @as(f32, @floatFromInt(animations[renderable.anim_idx].keyframeCount))) {
             renderable.anim_frame = 0;
         }
     }

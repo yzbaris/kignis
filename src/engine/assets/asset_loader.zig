@@ -9,7 +9,8 @@ pub const SceneFile = struct {
     version: []const u8,
     name: []const u8,
     sky: ?Sky = null,
-    entities: []Entity,
+    assets: []SceneAsset,
+    entities: []SceneEntity,
 
     pub fn asset_count(self: *const SceneFile) usize {
         var count: usize = 0;
@@ -24,17 +25,27 @@ pub const SceneFile = struct {
     }
 };
 
+const EntityType = enum {
+    camera,
+    actor,
+    static,
+    terrain,
+    light,
+};
+
+const SceneAssetKind = enum { model, animation };
+
+pub const SceneAsset = struct {
+    id: []const u8,
+    kind: SceneAssetKind,
+    path: []const u8,
+};
+
 const Sky = struct {
     color: []const u8,
 };
 
-const EntityType = enum {
-    camera,
-    actor,
-    terrain,
-};
-
-const Entity = struct {
+const SceneEntity = struct {
     id: []const u8,
     type: EntityType,
     transform: ?Transform = null,
@@ -43,6 +54,7 @@ const Entity = struct {
     animations: ?[]SceneAnimationData = null,
     animation_state_id: ?[]const u8 = null,
     terrain: ?TerrainComponent = null,
+    light: ?SceneLightData = null,
 };
 
 const Transform = struct {
@@ -65,6 +77,20 @@ const TerrainComponent = struct {
     texture_path: []const u8,
 };
 
+const LightType = enum {
+    point,
+    sun,
+    spot,
+};
+
+const SceneLightData = struct {
+    light_type: LightType,
+    color: [3]u8 = .{ 255, 255, 255 },
+    intensity: f32 = 1.0,
+    range: ?f32 = null,
+    spot_angle: ?f32 = null,
+};
+
 pub const AssetBank = struct {
     model_data_map: std.StringHashMap(ModelAssetData.ModelItem),
     animation_data_map: std.StringHashMap(AnimationAssetData.AnimationItem),
@@ -78,7 +104,12 @@ pub const AssetBank = struct {
         const anim_map = std.StringHashMap(AnimationAssetData.AnimationItem).init(allocator);
         const anim_state_map = std.StringHashMap(AnimationAssetData.AnimationStateItem).init(allocator);
 
-        return .{ .model_data_map = model_map, .animation_data_map = anim_map, .animation_state_map = anim_state_map, .curr_scene_file = undefined };
+        return .{
+            .model_data_map = model_map,
+            .animation_data_map = anim_map,
+            .animation_state_map = anim_state_map,
+            .curr_scene_file = undefined,
+        };
     }
 
     pub fn deinit(self: *AssetBank) void {
@@ -88,7 +119,7 @@ pub const AssetBank = struct {
     }
 
     pub fn load(self: *AssetBank, io: std.Io, allocator: std.mem.Allocator) !void {
-        const animation_asset_data = (try util.loadJson(AnimationAssetData, io, allocator, self.animation_asset_path)).value;
+        const animation_asset_data = (try util.load_json_file(AnimationAssetData, io, allocator, self.animation_asset_path)).value;
 
         for (animation_asset_data.items) |anim_item| {
             try self.animation_data_map.put(anim_item.id, anim_item);
@@ -98,7 +129,7 @@ pub const AssetBank = struct {
             try self.animation_state_map.put(anim_state.id, anim_state);
         }
 
-        const model_asset_data = (try util.loadJson(ModelAssetData, io, allocator, self.model_asset_path)).value;
+        const model_asset_data = (try util.load_json_file(ModelAssetData, io, allocator, self.model_asset_path)).value;
 
         for (model_asset_data.items) |model_data| {
             try self.model_data_map.put(model_data.id, model_data);
@@ -106,7 +137,7 @@ pub const AssetBank = struct {
     }
 
     pub fn load_scene(self: *AssetBank, path: []const u8, io: std.Io, allocator: std.mem.Allocator) !void {
-        self.curr_scene_file = (try util.loadJson(SceneFile, io, allocator, path)).value;
+        self.curr_scene_file = (try util.load_json_file(SceneFile, io, allocator, path)).value;
     }
 
     pub fn get_animation(self: *AssetBank, id: []const u8) ?*AnimationAssetData.AnimationItem {

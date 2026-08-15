@@ -1,10 +1,8 @@
+const std = @import("std");
 const rl = @import("raylib");
+const handles = @import("assets/handles.zig");
 
-const asset_manager = @import("assets/asset_manager.zig");
-
-const Model = asset_manager.Model;
-const Animation = asset_manager.Animation;
-const AssetId = asset_manager.AssetId;
+const ComponentId = @import("ecs/component.zig").ComponentId;
 const Vector3 = @import("common.zig").Vector3;
 
 pub const Transform = struct {
@@ -14,14 +12,20 @@ pub const Transform = struct {
 };
 
 pub const StaticRenderable = struct {
-    model: Model,
+    model: handles.ModelHandle,
     tint: rl.Color = .white,
 };
 
 pub const AnimatedRenderable = struct {
-    model: Model,
-    animation: Animation,
+    model: handles.ModelHandle,
+    animation: handles.AnimHandle,
     anim_idx: usize = 0,
     anim_frame: f32 = 0,
     anim_speed: f32 = 30,
+};
+
+pub const DefaultComponentSet = struct {
+    transforms: ?Transform,
+    static_renderables: ?StaticRenderable,
+    animated_renderables: ?AnimatedRenderable,
 };

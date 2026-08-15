@@ -15,6 +15,8 @@ const Transform = ecs_engine.Transform;
 const Vector3 = ecs_engine.Vector3;
 const Entity = ecs_engine.Entity;
 const ComponentId = ecs_engine.ComponentId;
+const AssetManager = ecs_engine.AssetManager;
+const Handles = ecs_engine.Handles;
 
 pub const Vector2 = struct {
     x: f32,
@@ -90,7 +92,7 @@ pub fn main(init: std.process.Init) !void {
     const board_pixel_unit: f32 = 10;
     const board_size: Vector2 = .init(8, 8);
     var sokoban: SokobanBoard = .init(gpa, .init(board_pixel_unit));
-    try sokoban.load(world, try .gen_rand(gpa, init.io, board_size));
+    try sokoban.load(world, &engine.asset_manager, try .gen_rand(gpa, init.io, board_size));
 
     const unit_size = @as(f32, @floatFromInt(sokoban.grid_options.grid_unit));
     const diagonal = @sqrt((unit_size * sokoban.grid_size.x) * (unit_size * sokoban.grid_size.x) + (unit_size * sokoban.grid_size.y) * (unit_size * sokoban.grid_size.y));
@@ -99,7 +101,7 @@ pub fn main(init: std.process.Init) !void {
 
     while (!App.is_running()) {
         if (rl.isKeyPressed(.n) or sokoban.is_board_completed()) {
-            try sokoban.load(&engine.world, try .gen_rand(gpa, init.io, board_size));
+            try sokoban.load(&engine.world, &engine.asset_manager, try .gen_rand(gpa, init.io, board_size));
         }
 
         rl.clearBackground(.sky_blue);
@@ -118,8 +120,7 @@ pub const SokobanBoard = struct {
     grid_size: Vector2,
     level: ?SokobanLevel,
     _next_id: PieceId,
-    _model_list: std.ArrayList(rl.Model),
-    _texture_list: std.ArrayList(rl.Texture),
+    _model_list: std.ArrayList(Handles.ModelHandle),
 
     pub fn init(allocator: std.mem.Allocator, grid_options: GridOptions) SokobanBoard {
         return .{
@@ -130,43 +131,35 @@ pub const SokobanBoard = struct {
             .level = null,
             ._next_id = 0,
             ._model_list = .empty,
-            ._texture_list = .empty,
         };
     }
 
-    pub fn deinit(self: *SokobanBoard) void {
-        for (self._model_list.items) |model| {
-            rl.unloadModel(model);
-        }
-
-        for (self._texture_list.items) |texture| {
-            rl.unloadTexture(texture);
-        }
-
+    pub fn deinit(self: *SokobanBoard, asset_manager: *AssetManager) void {
         self.map.deinit();
+        for (self._model_list.items) |model_id| {
+            asset_manager.unload_model(model_id);
+        }
         self._model_list.deinit(self.allocator);
-        self._texture_list.deinit(self.allocator);
     }
 
-    pub fn load(self: *SokobanBoard, world: *World, level: SokobanLevel) !void {
-        self.deinit();
+    pub fn load(self: *SokobanBoard, world: *World, asset_manager: *AssetManager, level: SokobanLevel) !void {
+        self.deinit(asset_manager);
         world.clear();
         if (self.level != null) self.level.?.deinit();
 
         self.level = level;
         self.map = .init(self.allocator);
         self._model_list = .empty;
-        self._texture_list = .empty;
 
         self.grid_size = level.size;
 
-        try self.create_grid(world, level.size);
+        try self.create_grid(world, asset_manager, level.size);
 
-        try self.create_pl(world, level.pl_pos);
+        try self.create_pl(world, asset_manager, level.pl_pos);
 
-        for (level.stone_list) |stone_pos| try self.create_stone(world, stone_pos);
-        for (level.placement_list) |placement_pos| try self.create_placement(world, placement_pos);
-        for (level.wall_list) |wall_pos| try self.create_wall(world, wall_pos);
+        for (level.stone_list) |stone_pos| try self.create_stone(world, asset_manager, stone_pos);
+        for (level.placement_list) |placement_pos| try self.create_placement(world, asset_manager, placement_pos);
+        for (level.wall_list) |wall_pos| try self.create_wall(world, asset_manager, wall_pos);
     }
 
     pub fn add_piece(self: *SokobanBoard, grid_pos: Vector2, kind: BoardPieceType, world_offset: Vector3) !PieceId {
@@ -188,7 +181,7 @@ pub const SokobanBoard = struct {
         n += 1;
 
         const renderable: StaticRenderable = .{
-            .model = .{ .model = self._model_list.items[model_idx] },
+            .model = self._model_list.items[model_idx],
             .tint = .white,
         };
         comp_ids[n] = try world.get_or_register_comp(StaticRenderable);
@@ -226,7 +219,7 @@ pub const SokobanBoard = struct {
         try world.spawn(ent, comp_ids[0..n], comp_data[0..n]);
     }
 
-    fn create_grid(self: *SokobanBoard, world: *World, grid_size: Vector2) !void {
+    fn create_grid(self: *SokobanBoard, world: *World, asset_manager: *AssetManager, grid_size: Vector2) !void {
         const unit_size: f32 = @as(f32, @floatFromInt(self.grid_options.grid_unit));
         const width = grid_size.x * unit_size;
         const height = grid_size.y * unit_size;
@@ -238,15 +231,15 @@ pub const SokobanBoard = struct {
         defer rl.unloadImage(img);
         model.materials[0].maps[@intFromEnum(rl.MaterialMapIndex.albedo)].texture = texture;
 
-        try self._texture_list.append(self.allocator, texture);
-        try self._model_list.append(self.allocator, model);
+        const asset_id = try asset_manager.register_model(model, texture);
+        try self._model_list.append(self.allocator, asset_id);
 
         const grid_world_pos = self._get_world_pos(.init(0, 0), self.get_center_world_pos());
 
         try self.spawn(world, grid_world_pos, self._model_list.items.len - 1, .{});
     }
 
-    fn create_pl(self: *SokobanBoard, world: *World, grid_pos: Vector2) !void {
+    fn create_pl(self: *SokobanBoard, world: *World, asset_manager: *AssetManager, grid_pos: Vector2) !void {
         const width: f32 = 10;
         const height: f32 = 10;
         const offset = width / 2;
@@ -262,8 +255,8 @@ pub const SokobanBoard = struct {
         const texture = try rl.loadTextureFromImage(img);
         model.materials[0].maps[@intFromEnum(rl.MaterialMapIndex.albedo)].texture = texture;
 
-        try self._texture_list.append(self.allocator, texture);
-        try self._model_list.append(self.allocator, model);
+        const asset_id = try asset_manager.register_model(model, texture);
+        try self._model_list.append(self.allocator, asset_id);
 
         try self.spawn(world, pos, self._model_list.items.len - 1, .{
             .piece_id = piece_id,
@@ -272,7 +265,7 @@ pub const SokobanBoard = struct {
         });
     }
 
-    fn create_stone(self: *SokobanBoard, world: *World, grid_pos: Vector2) !void {
+    fn create_stone(self: *SokobanBoard, world: *World, asset_manager: *AssetManager, grid_pos: Vector2) !void {
         const width: f32 = 10;
         const height: f32 = 10;
         const offset: f32 = width / 2;
@@ -288,8 +281,8 @@ pub const SokobanBoard = struct {
         const model = try rl.loadModelFromMesh(mesh);
         model.materials[0].maps[@intFromEnum(rl.MaterialMapIndex.albedo)].texture = texture;
 
-        try self._texture_list.append(self.allocator, texture);
-        try self._model_list.append(self.allocator, model);
+        const asset_id = try asset_manager.register_model(model, texture);
+        try self._model_list.append(self.allocator, asset_id);
 
         try self.spawn(world, pos, self._model_list.items.len - 1, .{
             .piece_id = piece_id,
@@ -297,7 +290,7 @@ pub const SokobanBoard = struct {
         });
     }
 
-    fn create_wall(self: *SokobanBoard, world: *World, grid_pos: Vector2) !void {
+    fn create_wall(self: *SokobanBoard, world: *World, asset_manager: *AssetManager, grid_pos: Vector2) !void {
         const width: f32 = 10;
         const height: f32 = 10;
         const offset: f32 = 5;
@@ -312,13 +305,13 @@ pub const SokobanBoard = struct {
         const model = try rl.loadModelFromMesh(mesh);
         model.materials[0].maps[@intFromEnum(rl.MaterialMapIndex.albedo)].texture = texture;
 
-        try self._texture_list.append(self.allocator, texture);
-        try self._model_list.append(self.allocator, model);
+        const asset_id = try asset_manager.register_model(model, texture);
+        try self._model_list.append(self.allocator, asset_id);
 
         try self.spawn(world, pos, self._model_list.items.len - 1, .{ .piece_id = piece_id });
     }
 
-    fn create_placement(self: *SokobanBoard, world: *World, grid_pos: Vector2) !void {
+    fn create_placement(self: *SokobanBoard, world: *World, asset_manager: *AssetManager, grid_pos: Vector2) !void {
         const width: f32 = 10;
         const height: f32 = 1;
         const offset: f32 = 5;
@@ -333,8 +326,8 @@ pub const SokobanBoard = struct {
         const model = try rl.loadModelFromMesh(mesh);
         model.materials[0].maps[@intFromEnum(rl.MaterialMapIndex.albedo)].texture = texture;
 
-        try self._texture_list.append(self.allocator, texture);
-        try self._model_list.append(self.allocator, model);
+        const asset_id = try asset_manager.register_model(model, texture);
+        try self._model_list.append(self.allocator, asset_id);
 
         try self.spawn(world, pos, self._model_list.items.len - 1, .{ .piece_id = piece_id });
     }
@@ -554,7 +547,8 @@ pub fn render_static_system(engine: *Engine) anyerror!void {
         const tr = res.get_const(comp_tr, Transform);
         const renderable = res.get_const(comp_static_renderable, StaticRenderable);
 
-        rl.drawModel(renderable.model.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, renderable.tint);
+        const model_asset = try engine.asset_manager.get_model(renderable.model);
+        rl.drawModel(model_asset.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, renderable.tint);
     }
 }
 

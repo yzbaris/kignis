@@ -1,20 +1,22 @@
 const std = @import("std");
 const rl = @import("raylib");
 const rg = @import("raygui");
+const kignis_engine = @import("engine");
 const ViewerInterface = @import("editor.zig").ViewerInterface;
-const Model = @import("engine").AssetManager.Model;
-const Animation = @import("engine").AssetManager.Animation;
+const AssetManager = kignis_engine.AssetManager;
+const asset_handle = kignis_engine.Handles;
 
 pub const ModelAnimationViewer = struct {
     allocator: std.mem.Allocator,
     screen_rect: rl.Rectangle,
     title: [:0]const u8,
     visible: bool = true,
-    model: Model,
-    animation: Animation,
+    asset_manager: *AssetManager,
+    model: asset_handle.ModelHandle,
+    animation: asset_handle.AnimHandle,
     attachments: std.ArrayList(Attachment),
 
-    pub fn create(props: ViewerProps, model: Model, animation: Animation) !ViewerInterface {
+    pub fn create(props: ViewerProps, asset_manager: *AssetManager, model: asset_handle.ModelHandle, animation: asset_handle.AnimHandle) !ViewerInterface {
         const self = try props.allocator.create(ModelAnimationViewer);
         self.* = .{
             .allocator = props.allocator,
@@ -26,6 +28,7 @@ pub const ModelAnimationViewer = struct {
                 .width = props.width,
                 .height = props.height,
             },
+            .asset_manager = asset_manager,
             .model = model,
             .animation = animation,
         };
@@ -66,10 +69,12 @@ pub const ModelAnimationViewer = struct {
     pub fn render(ptr: *anyopaque) void {
         const self: *ModelAnimationViewer = @ptrCast(@alignCast(ptr));
         // TODO: check
-        rl.updateModelAnimation(self.model.model, self.animation.animations[0], 1);
+        const model_asset = self.asset_manager.get_model(self.model) catch return;
+        const animations = self.asset_manager.get_animation(self.animation) catch return;
+        rl.updateModelAnimation(model_asset.model, animations[0], 1);
 
         rl.drawModel(
-            self.model.model,
+            model_asset.model,
             rl.Vector3.zero(),
             1.0,
             .white,
@@ -118,22 +123,25 @@ const Attachment = struct {
 pub const AnimationAttachment = struct {
     allocator: std.mem.Allocator,
     pos: rl.Rectangle,
-    animation: Animation,
+    animation: asset_handle.AnimHandle,
+    asset_manager: *AssetManager,
     animation_list_joined_str: [:0]const u8,
     curr_anim_idx: i32 = 0,
     anim_frame_counter: f32 = 2,
     anim_speed: f32 = 60,
 
-    pub fn create(allocator: std.mem.Allocator, x: f32, y: f32, animation: Animation) !Attachment {
+    pub fn create(allocator: std.mem.Allocator, x: f32, y: f32, animation: asset_handle.AnimHandle, asset_manager: *AssetManager) !Attachment {
         const self = try allocator.create(AnimationAttachment);
 
-        const height: f32 = @floatFromInt(10 * animation.animations.len);
+        const animations = try asset_manager.get_animation(animation);
+
+        const height: f32 = @floatFromInt(10 * animations.len);
         const width: f32 = 100;
 
-        var names_slice = try allocator.alloc([]const u8, animation.animations.len);
+        var names_slice = try allocator.alloc([]const u8, animations.len);
         defer allocator.free(names_slice);
 
-        for (animation.animations, 0..) |*item, i| {
+        for (animations, 0..) |*item, i| {
             const raw_name = item.name[0..];
 
             const len = std.mem.indexOfScalar(u8, raw_name, 0) orelse raw_name.len;
@@ -146,6 +154,7 @@ pub const AnimationAttachment = struct {
         self.* = .{
             .allocator = allocator,
             .animation = animation,
+            .asset_manager = asset_manager,
             .animation_list_joined_str = raygui_string,
             .pos = .{
                 .x = x,
@@ -178,7 +187,8 @@ pub const AnimationAttachment = struct {
 
         self.anim_frame_counter += self.anim_speed * rl.getFrameTime();
 
-        const curr_anim = self.animation.animations[@intCast(self.curr_anim_idx)];
+        const animations = self.asset_manager.get_animation(self.animation) catch return;
+        const curr_anim = animations[@intCast(self.curr_anim_idx)];
 
         if (self.anim_frame_counter > @as(f32, @floatFromInt(curr_anim.keyframeCount))) {
             self.anim_frame_counter = 0;

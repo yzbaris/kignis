@@ -22,8 +22,6 @@ pub fn main() !void {
 
     const mage_model_id = try kignis.asset_manager.load_model("assets/models/Mage.glb");
     const mage_anim_id = try kignis.asset_manager.load_animations("assets/animations/Untitled.glb");
-    const model = try kignis.asset_manager.get_model(mage_model_id);
-    const animation = try kignis.asset_manager.get_animation(mage_anim_id);
 
     const model_viewer_int = try ModelAnimationViewer.create(
         .{
@@ -32,11 +30,12 @@ pub fn main() !void {
             .y = 200,
             .title = "Model Animation Viewer",
         },
-        model,
-        animation,
+        &kignis.asset_manager,
+        mage_model_id,
+        mage_anim_id,
     );
     var model_viewer: *ModelAnimationViewer = @ptrCast(@alignCast(model_viewer_int.ptr));
-    try model_viewer.add_attachment(try viewer.AnimationAttachment.create(gpa, 0, 0, animation));
+    try model_viewer.add_attachment(try viewer.AnimationAttachment.create(gpa, 0, 0, mage_anim_id, &kignis.asset_manager));
 
     var editor: Editor = .init(gpa);
     defer editor.deinit();
