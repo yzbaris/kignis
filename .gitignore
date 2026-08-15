@@ -24,6 +24,7 @@ out/
 *.lib
 *.o
 *.obj
+*.pyc
 
 # Debug symbols
 *.pdb
