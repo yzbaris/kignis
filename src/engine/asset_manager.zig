@@ -1,9 +1,17 @@
 const std = @import("std");
 const rl = @import("raylib");
-const assets = @import("assets.zig");
 const handles = @import("handles.zig");
 
 const Allocator: type = std.mem.Allocator;
+
+const AssetManagerProps = struct {
+    allocator: Allocator,
+};
+
+const ModelAsset = struct {
+    model: rl.Model,
+    texture: ?rl.Texture = null,
+};
 
 pub const AssetManager = struct {
     allocator: Allocator,
@@ -70,7 +78,7 @@ pub const AssetManager = struct {
         const id = self._gen_next_model_id();
         try self.model_path_map.put(file_path, id);
 
-        const model = try assets.load_model(file_path, self.allocator);
+        const model = try self.load_rl_model(file_path);
         try self.model_registry.put(id, .{ .model = model });
 
         return id;
@@ -79,7 +87,7 @@ pub const AssetManager = struct {
     pub fn load_model_instance(self: *AssetManager, file_path: []const u8) !handles.ModelHandle {
         const id = self._gen_next_model_id();
 
-        const model = try assets.load_model(file_path, self.allocator);
+        const model = try self.load_rl_model(file_path);
         try self.model_registry.put(id, .{ .model = model });
 
         return id;
@@ -110,7 +118,7 @@ pub const AssetManager = struct {
         const id = self._gen_next_anim_id();
         try self.anim_path_map.put(file_path, id);
 
-        const animations = try assets.load_animations(file_path, self.allocator);
+        const animations = try self.load_rl_animations(file_path);
         try self.animation_registry.put(id, animations);
 
         return id;
@@ -127,13 +135,34 @@ pub const AssetManager = struct {
             _ = self.animation_registry.remove(id);
         }
     }
-};
 
-const AssetManagerProps = struct {
-    allocator: Allocator,
-};
+    fn load_rl_model(self: *AssetManager, file_path: []const u8) !rl.Model {
+        const file_path_z = try self.allocator.dupeZ(u8, file_path);
+        defer self.allocator.free(file_path_z);
 
-const ModelAsset = struct {
-    model: rl.Model,
-    texture: ?rl.Texture = null,
+        const model = rl.cdef.LoadModel(@ptrCast(file_path_z));
+
+        if (model.meshes == null or model.materials == null or model.meshMaterial == null or model.meshCount == 0 or model.materialCount == 0) {
+            return error.LoadModel;
+        }
+
+        return model;
+    }
+
+    fn load_rl_animations(self: *AssetManager, file_path: []const u8) ![]rl.ModelAnimation {
+        const anim_path_z = try self.allocator.dupeZ(u8, file_path);
+        defer self.allocator.free(anim_path_z);
+
+        return try rl.loadModelAnimations(anim_path_z);
+    }
+
+    pub fn load_shader(self: *AssetManager, vs_path: ?[]const u8, fs_path: ?[]const u8) !rl.Shader {
+        const vs_path_z = if (vs_path) |vs| try self.allocator.dupeZ(u8, vs) else null;
+        defer if (vs_path_z) |vs_z| self.allocator.free(vs_z);
+
+        const fs_path_z = if (fs_path) |fs| try self.allocator.dupeZ(u8, fs) else null;
+        defer if (fs_path_z) |fs_z| self.allocator.free(fs_z);
+
+        return try rl.loadShader(vs_path_z, fs_path_z);
+    }
 };

@@ -13,7 +13,7 @@ const Query = kignis_engine.Query;
 const World = kignis_engine.World;
 const Archetype = kignis_engine.Archetype;
 const StaticRenderable = kignis_engine.StaticRenderable;
-const AnimatedRenderable = kignis_engine.AnimtedRenderable;
+const AnimatedRenderable = kignis_engine.AnimatedRenderable;
 const Transform = kignis_engine.Transform;
 
 const Velocity = struct { speed: f32, acc: f32 };

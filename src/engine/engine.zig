@@ -1,6 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-const AssetManager = @import("assets/asset_manager.zig").AssetManager;
+const AssetManager = @import("asset_manager.zig").AssetManager;
 const World = @import("ecs/world.zig").World;
 const Camera = @import("camera.zig").Camera;
 

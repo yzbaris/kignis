@@ -1,6 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
-const handles = @import("assets/handles.zig");
+const handles = @import("handles.zig");
 
 const ComponentId = @import("ecs/component.zig").ComponentId;
 const Vector3 = @import("common.zig").Vector3;
