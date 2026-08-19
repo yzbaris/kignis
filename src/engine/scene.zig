@@ -65,6 +65,10 @@ pub fn Scene(comptime ComponentSet: type) type {
             }
         }
 
+        pub fn save_scene(_: *Self, scene_file: SceneStructure(ComponentSet), output_path: []const u8) !void {
+            try util.write_json(output_path, SceneStructure(ComponentSet), scene_file);
+        }
+
         pub fn deinit(_: *Self) void {}
     };
 }

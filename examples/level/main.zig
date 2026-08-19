@@ -1,6 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
 const kignis_engine = @import("engine");
+const kignis_editor = @import("editor");
 
 const App = kignis_engine.App;
 const Engine = kignis_engine.Engine;
@@ -17,30 +18,33 @@ pub fn main(init: std.process.Init) !void {
 
     try App.init(.{
         .allocator = gpa,
-        .title = "Kignis",
+        .title = "level demo",
         .window_width = 800,
         .window_height = 500,
     });
     defer App.close();
 
-    var kignis: Engine = .init(gpa);
-    defer kignis.deinit();
+    var engine: Engine = .init(gpa);
+    defer engine.deinit();
 
-    const world: *World = &kignis.world;
+    const world: *World = &engine.world;
+
+    var editor = try kignis_editor.init_editor(gpa, &engine);
+    defer editor.deinit();
 
     const scene: Scene(DefaultSceneComponentSet) = .{ .allocator = gpa };
-    try scene.load_scene_from_json(init.io, "examples/level/demo_level.json", world, &kignis.asset_manager);
+    try scene.load_scene_from_json(init.io, "examples/level/demo_level.json", world, &engine.asset_manager);
 
-    kignis.camera.frame(.init(1, 0.3, 0.5), .init(1, 1, 1), 6, 1.0);
+    engine.camera.frame(.init(1, 0.3, 0.5), .init(1, 1, 1), 6, 1.0);
 
-    try kignis.add_system(render_static_system);
+    try engine.add_system(render_static_system);
 
     while (!App.is_running()) {
         rl.clearBackground(.white);
 
         rl.beginDrawing();
         defer rl.endDrawing();
-        try kignis.run_systems();
+        try engine.run_systems();
     }
 }
 

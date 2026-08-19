@@ -34,6 +34,13 @@ pub fn load_json_from_content(
     );
 }
 
+pub fn write_json(path: []const u8, comptime T: type, data: T) !void {
+    const file = try std.fs.cwd().createFile(path, .{});
+    defer file.close();
+
+    try std.json.stringify(data, .{ .whitespace = .indent_4 }, file.writer());
+}
+
 pub fn alloc_aligned_bytes(
     allocator: Allocator,
     aligment: Alignment,

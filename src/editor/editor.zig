@@ -1,24 +1,18 @@
 const std = @import("std");
 const rl = @import("raylib");
+const kignis_engine = @import("engine");
+const Engine = kignis_engine.Engine;
+const Archetype = kignis_engine.Archetype;
+const Query = kignis_engine.Query;
 
 pub const Editor = struct {
     allocator: std.mem.Allocator,
     views: std.ArrayList(ViewerInterface),
-    camera: rl.Camera3D,
-    background_color: rl.Color,
 
     pub fn init(allocator: std.mem.Allocator) Editor {
         return .{
             .allocator = allocator,
             .views = .empty,
-            .background_color = .gray,
-            .camera = .{
-                .position = .{ .x = 4, .y = 3, .z = 4 },
-                .target = .{ .x = 0, .y = 1, .z = 0 },
-                .up = .{ .x = 0, .y = 1, .z = 0 },
-                .fovy = 45,
-                .projection = .perspective,
-            },
         };
     }
 
@@ -32,29 +26,6 @@ pub const Editor = struct {
 
     pub fn register_view(self: *Editor, view: ViewerInterface) !void {
         try self.views.append(self.allocator, view);
-    }
-
-    pub fn run(self: *Editor) void {
-        rl.updateCamera(&self.camera, .orbital);
-
-        for (self.views.items) |view| {
-            view.update();
-        }
-
-        rl.beginDrawing();
-        defer rl.endDrawing();
-
-        rl.clearBackground(self.background_color);
-
-        rl.beginMode3D(self.camera);
-        for (self.views.items) |view| {
-            view.render();
-        }
-        rl.endMode3D();
-
-        for (self.views.items) |view| {
-            view.render_gui();
-        }
     }
 };
 
@@ -79,3 +50,26 @@ pub const ViewerInterface = struct {
         self.deinit_fn(self.ptr);
     }
 };
+
+pub fn init_editor(allocator: std.mem.Allocator, engine: *Engine) !Editor {
+    try engine.add_system(editor_system);
+
+    return .init(allocator);
+}
+
+pub fn editor_system(engine: *Engine) anyerror!void {
+    const comp_editor = try engine.world.get_or_register_comp(Editor);
+    const mask = Archetype.mask_of(&.{comp_editor});
+    var query: Query.QueryIterator = .init(&engine.world, mask);
+
+    engine.camera.begin_capture();
+    defer engine.camera.end_capture();
+
+    while (query.next()) |res| {
+        const editor = res.get_const(comp_editor, Editor);
+
+        for (editor.views.items) |view| {
+            view.render_gui();
+        }
+    }
+}
