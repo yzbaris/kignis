@@ -4,6 +4,7 @@ const kignis_engine = @import("engine");
 const Engine = kignis_engine.Engine;
 const Archetype = kignis_engine.Archetype;
 const Query = kignis_engine.Query;
+const Phase = kignis_engine.Phase;
 
 pub const Editor = struct {
     allocator: std.mem.Allocator,
@@ -57,7 +58,7 @@ pub fn init_editor(allocator: std.mem.Allocator, engine: *Engine) !Editor {
     return .init(allocator);
 }
 
-pub fn editor_system(engine: *Engine) anyerror!void {
+pub fn editor_system(engine: *Engine, _: Phase) anyerror!void {
     const comp_editor = try engine.world.get_or_register_comp(Editor);
     const mask = Archetype.mask_of(&.{comp_editor});
     var query: Query.QueryIterator = .init(&engine.world, mask);

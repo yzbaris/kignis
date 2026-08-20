@@ -17,6 +17,7 @@ const Entity = ecs_engine.Entity;
 const ComponentId = ecs_engine.ComponentId;
 const AssetManager = ecs_engine.AssetManager;
 const Handles = ecs_engine.Handles;
+const Phase = ecs_engine.Phase;
 
 pub const Vector2 = struct {
     x: f32,
@@ -103,11 +104,6 @@ pub fn main(init: std.process.Init) !void {
         if (rl.isKeyPressed(.n) or sokoban.is_board_completed()) {
             try sokoban.load(&engine.world, &engine.asset_manager, try .gen_rand(gpa, init.io, board_size));
         }
-
-        rl.clearBackground(.sky_blue);
-
-        rl.beginDrawing();
-        defer rl.endDrawing();
 
         try engine.run_systems();
     }
@@ -534,7 +530,9 @@ const BoardPieceSpawnOptions = struct {
     is_movable: bool = false,
 };
 
-pub fn render_static_system(engine: *Engine) anyerror!void {
+pub fn render_static_system(engine: *Engine, phase: Phase) anyerror!void {
+    if (phase != .render_3d) return;
+
     const comp_tr = try engine.world.get_or_register_comp(Transform);
     const comp_static_renderable = try engine.world.get_or_register_comp(StaticRenderable);
     const mask = Archetype.mask_of(&.{ comp_tr, comp_static_renderable });
@@ -552,7 +550,9 @@ pub fn render_static_system(engine: *Engine) anyerror!void {
     }
 }
 
-pub fn board_update_system(engine: *Engine) anyerror!void {
+pub fn board_update_system(engine: *Engine, phase: Phase) anyerror!void {
+    if (phase != .update) return;
+
     const comp_tr = try engine.world.get_or_register_comp(Transform);
     const comp_board_piece = try engine.world.get_or_register_comp(BoardPieceComp);
 
@@ -567,7 +567,9 @@ pub fn board_update_system(engine: *Engine) anyerror!void {
     }
 }
 
-pub fn move_system(engine: *Engine) anyerror!void {
+pub fn move_system(engine: *Engine, phase: Phase) anyerror!void {
+    if (phase != .update) return;
+
     const comp_move_intent = try engine.world.get_or_register_comp(MoveIntentComp);
 
     const mask = Archetype.mask_of(&.{comp_move_intent});
@@ -587,7 +589,9 @@ pub fn move_system(engine: *Engine) anyerror!void {
     }
 }
 
-pub fn player_control_system(engine: *Engine) anyerror!void {
+pub fn player_control_system(engine: *Engine, phase: Phase) anyerror!void {
+    if (phase != .update) return;
+
     const comp_board_piece = try engine.world.get_or_register_comp(BoardPieceComp);
     const comp_move_intent = try engine.world.get_or_register_comp(MoveIntentComp);
     const comp_player_cnt = try engine.world.get_or_register_comp(PlayerController);

@@ -6,7 +6,9 @@ const Camera = @import("camera.zig").Camera;
 
 const Allocator: type = std.mem.Allocator;
 
-pub const System = *const fn (*Engine) anyerror!void;
+pub const System = *const fn (*Engine, Phase) anyerror!void;
+
+pub const Phase = enum { update, render_3d, render_ui };
 
 pub const Engine = struct {
     allocator: Allocator,
@@ -38,8 +40,22 @@ pub const Engine = struct {
 
     pub fn run_systems(self: *Engine) !void {
         self.camera.update();
+        try self.run_phase(.update);
+
+        rl.clearBackground(.white);
+        rl.beginDrawing();
+        defer rl.endDrawing();
+
+        self.camera.begin_capture();
+        try self.run_phase(.render_3d);
+        self.camera.end_capture();
+
+        try self.run_phase(.render_ui);
+    }
+
+    pub fn run_phase(self: *Engine, phase: Phase) !void {
         for (self.systems.items) |system| {
-            try system(self);
+            try system(self, phase);
         }
     }
 

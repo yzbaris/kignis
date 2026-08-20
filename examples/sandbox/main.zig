@@ -15,6 +15,7 @@ const Archetype = kignis_engine.Archetype;
 const StaticRenderable = kignis_engine.StaticRenderable;
 const AnimatedRenderable = kignis_engine.AnimatedRenderable;
 const Transform = kignis_engine.Transform;
+const Phase = kignis_engine.Phase;
 
 const Velocity = struct { speed: f32, acc: f32 };
 
@@ -98,18 +99,14 @@ pub fn main(init: std.process.Init) !void {
         try world.spawn(player, &player_comp_ids, &player_comp_data_list);
     }
 
-    //kignis.camera.set_target(.{ .x = 0, .y = 0, .z = 0 }, .{ .x = 0, .y = 1, .z = 0 });
-
     while (!App.is_running()) {
-        rl.clearBackground(.white);
-
-        rl.beginDrawing();
-        defer rl.endDrawing();
         try kignis.run_systems();
     }
 }
 
-pub fn render_static_system(engine: *Engine) anyerror!void {
+pub fn render_static_system(engine: *Engine, phase: Phase) anyerror!void {
+    if (phase != .render_3d) return;
+
     const comp_tr: ComponentId = try engine.world.get_or_register_comp(Transform);
     const comp_static_renderable: ComponentId = try engine.world.get_or_register_comp(StaticRenderable);
     const mask = Archetype.mask_of(&.{ comp_tr, comp_static_renderable });
@@ -127,7 +124,8 @@ pub fn render_static_system(engine: *Engine) anyerror!void {
     }
 }
 
-pub fn render_animated_system(engine: *Engine) anyerror!void {
+pub fn render_animated_system(engine: *Engine, phase: Phase) anyerror!void {
+    if (phase != .render_3d) return;
     const comp_tr: ComponentId = try engine.world.get_or_register_comp(Transform);
     const comp_anim_renderable: ComponentId = try engine.world.get_or_register_comp(AnimatedRenderable);
     const mask = Archetype.mask_of(&.{ comp_tr, comp_anim_renderable });
@@ -149,7 +147,9 @@ pub fn render_animated_system(engine: *Engine) anyerror!void {
     }
 }
 
-pub fn animation_system(engine: *Engine) anyerror!void {
+pub fn animation_system(engine: *Engine, phase: Phase) anyerror!void {
+    if (phase != .render_3d) return;
+
     const comp_anim_renderable: ComponentId = try engine.world.get_or_register_comp(AnimatedRenderable);
 
     const mask = Archetype.mask_of(&.{comp_anim_renderable});
@@ -167,7 +167,9 @@ pub fn animation_system(engine: *Engine) anyerror!void {
     }
 }
 
-pub fn move_system(engine: *Engine) anyerror!void {
+pub fn move_system(engine: *Engine, phase: Phase) anyerror!void {
+    if (phase != .update) return;
+
     const comp_tr: ComponentId = try engine.world.get_or_register_comp(Transform);
     const comp_velocity: ComponentId = try engine.world.get_or_register_comp(Velocity);
 
