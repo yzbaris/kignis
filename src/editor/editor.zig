@@ -53,24 +53,14 @@ pub const ViewerInterface = struct {
 };
 
 pub fn init_editor(allocator: std.mem.Allocator, engine: *Engine) !Editor {
-    try engine.add_system(editor_system);
+    var editor: Editor = .init(allocator);
+    try engine.add_system(.update, .bind(Editor, &editor, editor_system));
 
-    return .init(allocator);
+    return editor;
 }
 
-pub fn editor_system(engine: *Engine, _: Phase) anyerror!void {
-    const comp_editor = try engine.world.get_or_register_comp(Editor);
-    const mask = Archetype.mask_of(&.{comp_editor});
-    var query: Query.QueryIterator = .init(&engine.world, mask);
-
-    engine.camera.begin_capture();
-    defer engine.camera.end_capture();
-
-    while (query.next()) |res| {
-        const editor = res.get_const(comp_editor, Editor);
-
-        for (editor.views.items) |view| {
-            view.render_gui();
-        }
+pub fn editor_system(editor: *Editor, _: *Engine) anyerror!void {
+    for (editor.views.items) |view| {
+        view.render_gui();
     }
 }

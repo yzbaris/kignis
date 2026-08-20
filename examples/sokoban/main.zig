@@ -85,10 +85,10 @@ pub fn main(init: std.process.Init) !void {
     const world: *World = &engine.world;
     var main_cam = &engine.camera;
 
-    try engine.add_system(board_update_system);
-    try engine.add_system(render_static_system);
-    try engine.add_system(player_control_system);
-    try engine.add_system(move_system);
+    try engine.add_system(.update, .stateless(board_update_system));
+    try engine.add_system(.render_3d, .stateless(render_static_system));
+    try engine.add_system(.update, .stateless(player_control_system));
+    try engine.add_system(.update, .stateless(move_system));
 
     const board_pixel_unit: f32 = 10;
     const board_size: Vector2 = .init(8, 8);
@@ -530,9 +530,7 @@ const BoardPieceSpawnOptions = struct {
     is_movable: bool = false,
 };
 
-pub fn render_static_system(engine: *Engine, phase: Phase) anyerror!void {
-    if (phase != .render_3d) return;
-
+pub fn render_static_system(_: *anyopaque, engine: *Engine) anyerror!void {
     const comp_tr = try engine.world.get_or_register_comp(Transform);
     const comp_static_renderable = try engine.world.get_or_register_comp(StaticRenderable);
     const mask = Archetype.mask_of(&.{ comp_tr, comp_static_renderable });
@@ -550,9 +548,7 @@ pub fn render_static_system(engine: *Engine, phase: Phase) anyerror!void {
     }
 }
 
-pub fn board_update_system(engine: *Engine, phase: Phase) anyerror!void {
-    if (phase != .update) return;
-
+pub fn board_update_system(_: *anyopaque, engine: *Engine) anyerror!void {
     const comp_tr = try engine.world.get_or_register_comp(Transform);
     const comp_board_piece = try engine.world.get_or_register_comp(BoardPieceComp);
 
@@ -567,9 +563,7 @@ pub fn board_update_system(engine: *Engine, phase: Phase) anyerror!void {
     }
 }
 
-pub fn move_system(engine: *Engine, phase: Phase) anyerror!void {
-    if (phase != .update) return;
-
+pub fn move_system(_: *anyopaque, engine: *Engine) anyerror!void {
     const comp_move_intent = try engine.world.get_or_register_comp(MoveIntentComp);
 
     const mask = Archetype.mask_of(&.{comp_move_intent});
@@ -589,9 +583,7 @@ pub fn move_system(engine: *Engine, phase: Phase) anyerror!void {
     }
 }
 
-pub fn player_control_system(engine: *Engine, phase: Phase) anyerror!void {
-    if (phase != .update) return;
-
+pub fn player_control_system(_: *anyopaque, engine: *Engine) anyerror!void {
     const comp_board_piece = try engine.world.get_or_register_comp(BoardPieceComp);
     const comp_move_intent = try engine.world.get_or_register_comp(MoveIntentComp);
     const comp_player_cnt = try engine.world.get_or_register_comp(PlayerController);

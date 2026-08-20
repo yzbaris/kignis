@@ -6,7 +6,28 @@ const Camera = @import("camera.zig").Camera;
 
 const Allocator: type = std.mem.Allocator;
 
-pub const System = *const fn (*Engine, Phase) anyerror!void;
+pub const System = struct {
+    ctx: *anyopaque,
+    func: *const fn (*anyopaque, *Engine) anyerror!void,
+
+    pub fn bind(comptime T: type, ctx: *T, comptime method: *const fn (*T, *Engine) anyerror!void) System {
+        const wrapper = struct {
+            fn call(ptr: *anyopaque, engine: *Engine) anyerror!void {
+                return method(@ptrCast(@alignCast(ptr)), engine);
+            }
+        };
+        return .{ .ctx = ctx, .func = wrapper.call };
+    }
+
+    pub fn stateless(comptime method: *const fn (ctx: *anyopaque, *Engine) anyerror!void) System {
+        const wrapper = struct {
+            fn call(ptr: *anyopaque, engine: *Engine) anyerror!void {
+                return method(@ptrCast(@alignCast(ptr)), engine);
+            }
+        };
+        return .{ .ctx = undefined, .func = wrapper.call };
+    }
+};
 
 pub const Phase = enum { update, render_3d, render_ui };
 
@@ -14,7 +35,7 @@ pub const Engine = struct {
     allocator: Allocator,
     asset_manager: AssetManager,
     world: World,
-    systems: std.ArrayList(System),
+    systems: std.AutoHashMap(Phase, std.ArrayList(System)),
     camera: Camera,
 
     pub fn init(allocator: Allocator) Engine {
@@ -24,7 +45,7 @@ pub const Engine = struct {
                 .allocator = allocator,
             }),
             .world = .init(allocator),
-            .systems = .empty,
+            .systems = .init(allocator),
             .camera = .init(.{ .pos = .init(10, 10, 10) }),
         };
     }
@@ -32,10 +53,24 @@ pub const Engine = struct {
     pub fn deinit(self: *Engine) void {
         self.asset_manager.deinit();
         self.world.deinit();
+
+        var it = self.systems.valueIterator();
+
+        while (it.next()) |system_list| {
+            system_list.deinit(self.allocator);
+        }
+
+        self.systems.deinit();
     }
 
-    pub fn add_system(self: *Engine, system: System) !void {
-        try self.systems.append(self.allocator, system);
+    pub fn add_system(self: *Engine, phase: Phase, system: System) !void {
+        var entry = try self.systems.getOrPut(phase);
+
+        if (!entry.found_existing) {
+            entry.value_ptr.* = .empty;
+        }
+
+        try entry.value_ptr.append(self.allocator, system);
     }
 
     pub fn run_systems(self: *Engine) !void {
@@ -54,8 +89,10 @@ pub const Engine = struct {
     }
 
     pub fn run_phase(self: *Engine, phase: Phase) !void {
-        for (self.systems.items) |system| {
-            try system(self, phase);
+        if (self.systems.get(phase)) |system_arr| {
+            for (system_arr.items) |system| {
+                try system.func(system.ctx, self);
+            }
         }
     }
 

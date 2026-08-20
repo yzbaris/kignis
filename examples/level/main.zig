@@ -58,16 +58,14 @@ pub fn main(init: std.process.Init) !void {
 
     engine.camera.frame(.init(1, 0.3, 0.5), .init(1, 1, 1), 6, 1.0);
 
-    try engine.add_system(render_static_system);
+    try engine.add_system(.render_3d, .stateless(render_static_system));
 
     while (!App.is_running()) {
         try engine.run_systems();
     }
 }
 
-pub fn render_static_system(engine: *Engine, phase: Phase) anyerror!void {
-    if (phase != .render_3d) return;
-
+pub fn render_static_system(_: *anyopaque, engine: *Engine) anyerror!void {
     const comp_tr = try engine.world.get_or_register_comp(Transform);
     const comp_static_renderable = try engine.world.get_or_register_comp(StaticRenderable);
     const mask = Archetype.mask_of(&.{ comp_tr, comp_static_renderable });
