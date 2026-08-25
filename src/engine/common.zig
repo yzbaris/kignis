@@ -37,3 +37,23 @@ pub const Vector3 = struct {
 pub fn to_rl_vec3(from: Vector3) rl.Vector3 {
     return .{ .x = from.x, .y = from.y, .z = from.z };
 }
+
+pub const Rectangle = struct {
+    x: f32,
+    y: f32,
+    width: f32,
+    height: f32,
+
+    pub fn init(x: f32, y: f32, width: f32, height: f32) Rectangle {
+        return .{ .x = x, .y = y, .width = width, .height = height };
+    }
+};
+
+pub fn to_rl_rect(from: Rectangle) rl.Rectangle {
+    return .{
+        .x = from.x,
+        .y = from.y,
+        .width = from.width,
+        .height = from.height,
+    };
+}

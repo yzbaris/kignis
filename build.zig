@@ -21,6 +21,7 @@ pub fn build(b: *std.Build) !void {
         .optimize = optimize,
     });
     engine.addImport("raylib", raylib);
+    engine.addImport("raygui", raygui);
 
     const editor = b.addModule("editor", .{
         .root_source_file = b.path("src/editor/root.zig"),
@@ -29,7 +30,6 @@ pub fn build(b: *std.Build) !void {
     });
     editor.addImport("engine", engine);
     editor.addImport("raylib", raylib);
-    editor.addImport("raygui", raygui);
 
     const examples_dir = std.Io.Dir.cwd().openDir(io, "examples", .{ .iterate = true }) catch |err| {
         std.debug.print("Failed to open directory: {}\n", .{err});

@@ -13,6 +13,7 @@ const Query = kignis_engine.Query;
 const Transform = kignis_engine.Transform;
 const StaticRenderable = kignis_engine.StaticRenderable;
 const Phase = kignis_engine.Phase;
+const Editor = kignis_editor.Editor;
 
 const Options = struct {
     editor: bool = false,
@@ -46,14 +47,23 @@ pub fn main(init: std.process.Init) !void {
 
     const world: *World = &engine.world;
 
-    if (app_options.editor) {
-        var editor = try kignis_editor.init_editor(gpa, &engine);
-        defer editor.deinit();
-    } else {
-        var scene: Scene(DefaultSceneComponentSet) = .{ .allocator = gpa };
-        defer scene.deinit();
+    var editor: ?Editor(DefaultSceneComponentSet) = if (app_options.editor) .init(gpa) else null;
+    defer if (editor) |*e| e.deinit();
 
-        try scene.load_scene_from_json(init.io, app_options.level_path, world, &engine.asset_manager);
+    if (editor) |*e| {
+        try e.setup(&engine);
+        try e.create_scene_entity(.{ .transforms = .{
+            .position = .init(12, 44.5, 124),
+            .rotation = .init(1, 2, 4),
+            .scale = .init(4, 2, 1),
+        } });
+    }
+
+    var scene: ?Scene(DefaultSceneComponentSet) = if (!app_options.editor) .{ .allocator = gpa } else null;
+    defer if (scene) |*s| s.deinit();
+
+    if (scene) |*s| {
+        try s.load_scene_from_json(init.io, app_options.level_path, world, &engine.asset_manager);
     }
 
     engine.camera.frame(.init(1, 0.3, 0.5), .init(1, 1, 1), 6, 1.0);
