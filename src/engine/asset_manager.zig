@@ -110,7 +110,6 @@ pub const AssetManager = struct {
         if (self.model_registry.get(id)) |model| {
             rl.unloadModel(model.model);
             if (model.texture) |texture| rl.unloadTexture(texture);
-            if (model.mesh) |mesh| rl.unloadMesh(mesh);
 
             _ = self.model_registry.remove(id);
         }
@@ -143,7 +142,7 @@ pub const AssetManager = struct {
     }
 
     pub fn set_texture(self: *AssetManager, id: handles.ModelHandle, model_texture: ModelTexture) !void {
-        var model_asset = try self.get_model(id);
+        const model_asset = self.model_registry.getPtr(id) orelse return error.ModelNotFound;
         model_asset.texture = model_texture.texture;
         model_asset.model.materials[0].maps[@intFromEnum(rl.MaterialMapIndex.albedo)].texture = model_texture.texture;
     }

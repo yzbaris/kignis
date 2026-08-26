@@ -1,0 +1,2489 @@
+{
+  "name": "level_04",
+  "entities": [
+    {
+      "name": "grid",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 40.0,
+            "y": 0.0,
+            "z": 40.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "plane": {
+                  "width": 80.0,
+                  "length": 80.0,
+                  "res_x": 10,
+                  "res_z": 10
+                }
+              },
+              "texture": {
+                "checked": {
+                  "width": 80,
+                  "height": 80,
+                  "check_x": 10,
+                  "check_y": 10,
+                  "a": {
+                    "r": 0,
+                    "g": 0,
+                    "b": 0,
+                    "a": 255
+                  },
+                  "b": {
+                    "r": 255,
+                    "g": 255,
+                    "b": 255,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        }
+      }
+    },
+    {
+      "name": "player",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 15.0,
+            "y": 5.0,
+            "z": 35.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cylinder": {
+                  "radius": 5.0,
+                  "height": 10.0,
+                  "slices": 120
+                }
+              },
+              "texture": {
+                "gradient_square": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.9,
+                  "inner": {
+                    "r": 112,
+                    "g": 31,
+                    "b": 126,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 230,
+                    "g": 41,
+                    "b": 55,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 0,
+          "kind": "player",
+          "grid_pos": {
+            "x": 1.0,
+            "y": 3.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        },
+        "move_intents": {
+          "id": 0,
+          "move_to": null
+        },
+        "player_controllers": {}
+      }
+    },
+    {
+      "name": "stone-0",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 15.0,
+            "y": 5.0,
+            "z": 55.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "sphere": {
+                  "radius": 5.0,
+                  "rings": 10,
+                  "slices": 7
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 1,
+          "kind": "stone",
+          "grid_pos": {
+            "x": 1.0,
+            "y": 5.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        },
+        "move_intents": {
+          "id": 1,
+          "move_to": null
+        }
+      }
+    },
+    {
+      "name": "stone-1",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 55.0,
+            "y": 5.0,
+            "z": 45.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "sphere": {
+                  "radius": 5.0,
+                  "rings": 10,
+                  "slices": 7
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 2,
+          "kind": "stone",
+          "grid_pos": {
+            "x": 5.0,
+            "y": 4.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        },
+        "move_intents": {
+          "id": 2,
+          "move_to": null
+        }
+      }
+    },
+    {
+      "name": "placement-0",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 15.0,
+            "y": 0.1,
+            "z": 45.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 1.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 1,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 253,
+                    "g": 249,
+                    "b": 0,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 102,
+                    "g": 191,
+                    "b": 255,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 3,
+          "kind": "placement",
+          "grid_pos": {
+            "x": 1.0,
+            "y": 4.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 0.1,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "placement-1",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 35.0,
+            "y": 0.1,
+            "z": 45.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 1.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 1,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 253,
+                    "g": 249,
+                    "b": 0,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 102,
+                    "g": 191,
+                    "b": 255,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 4,
+          "kind": "placement",
+          "grid_pos": {
+            "x": 3.0,
+            "y": 4.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 0.1,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-0-0",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 5,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-0-7",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 75.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 6,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 0.0,
+            "y": 7.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-1-0",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 15.0,
+            "y": 5.0,
+            "z": 5.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 7,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 1.0,
+            "y": 0.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-1-7",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 15.0,
+            "y": 5.0,
+            "z": 75.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 8,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 1.0,
+            "y": 7.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-2-0",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 25.0,
+            "y": 5.0,
+            "z": 5.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 9,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 2.0,
+            "y": 0.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-2-7",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 25.0,
+            "y": 5.0,
+            "z": 75.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 10,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 2.0,
+            "y": 7.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-3-0",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 35.0,
+            "y": 5.0,
+            "z": 5.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 11,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 3.0,
+            "y": 0.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-3-7",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 35.0,
+            "y": 5.0,
+            "z": 75.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 12,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 3.0,
+            "y": 7.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-4-0",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 45.0,
+            "y": 5.0,
+            "z": 5.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 13,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 4.0,
+            "y": 0.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-4-7",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 45.0,
+            "y": 5.0,
+            "z": 75.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 14,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 4.0,
+            "y": 7.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-5-0",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 55.0,
+            "y": 5.0,
+            "z": 5.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 15,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 5.0,
+            "y": 0.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-5-7",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 55.0,
+            "y": 5.0,
+            "z": 75.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 16,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 5.0,
+            "y": 7.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-6-0",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 65.0,
+            "y": 5.0,
+            "z": 5.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 17,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 6.0,
+            "y": 0.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-6-7",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 65.0,
+            "y": 5.0,
+            "z": 75.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 18,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 6.0,
+            "y": 7.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-7-0",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 75.0,
+            "y": 5.0,
+            "z": 5.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 19,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 7.0,
+            "y": 0.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-7-7",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 75.0,
+            "y": 5.0,
+            "z": 75.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 20,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 7.0,
+            "y": 7.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-0-1",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 15.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 21,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 0.0,
+            "y": 1.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-7-1",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 75.0,
+            "y": 5.0,
+            "z": 15.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 22,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 7.0,
+            "y": 1.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-0-2",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 25.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 23,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 0.0,
+            "y": 2.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-7-2",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 75.0,
+            "y": 5.0,
+            "z": 25.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 24,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 7.0,
+            "y": 2.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-0-3",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 35.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 25,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 0.0,
+            "y": 3.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-7-3",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 75.0,
+            "y": 5.0,
+            "z": 35.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 26,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 7.0,
+            "y": 3.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-0-4",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 45.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 27,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 0.0,
+            "y": 4.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-7-4",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 75.0,
+            "y": 5.0,
+            "z": 45.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 28,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 7.0,
+            "y": 4.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-0-5",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 55.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 29,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 0.0,
+            "y": 5.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-7-5",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 75.0,
+            "y": 5.0,
+            "z": 55.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 30,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 7.0,
+            "y": 5.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-0-6",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 65.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 31,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 0.0,
+            "y": 6.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    },
+    {
+      "name": "wall-7-6",
+      "components": {
+        "transforms": {
+          "position": {
+            "x": 75.0,
+            "y": 5.0,
+            "z": 65.0
+          },
+          "rotation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "scale": {
+            "x": 1.0,
+            "y": 1.0,
+            "z": 1.0
+          }
+        },
+        "static_renderables": {
+          "source": {
+            "mesh": {
+              "shape": {
+                "cube": {
+                  "width": 10.0,
+                  "height": 10.0,
+                  "length": 10.0
+                }
+              },
+              "texture": {
+                "gradient_radial": {
+                  "width": 100,
+                  "height": 100,
+                  "density": 0.4,
+                  "inner": {
+                    "r": 130,
+                    "g": 130,
+                    "b": 130,
+                    "a": 255
+                  },
+                  "outer": {
+                    "r": 80,
+                    "g": 80,
+                    "b": 80,
+                    "a": 255
+                  }
+                }
+              }
+            }
+          },
+          "tint": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 255
+          }
+        },
+        "board_pieces": {
+          "id": 32,
+          "kind": "wall",
+          "grid_pos": {
+            "x": 7.0,
+            "y": 6.0
+          },
+          "world_offset": {
+            "x": 5.0,
+            "y": 5.0,
+            "z": 5.0
+          }
+        }
+      }
+    }
+  ]
+}
