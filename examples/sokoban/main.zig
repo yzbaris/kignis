@@ -544,7 +544,7 @@ pub fn render_static_system(_: *anyopaque, engine: *Engine) anyerror!void {
         const renderable = res.get_const(comp_static_renderable, StaticRenderable);
 
         const model_asset = try engine.asset_manager.get_model(renderable.model);
-        rl.drawModel(model_asset.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, renderable.tint);
+        rl.drawModel(model_asset.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, renderable.tint.to_rl());
     }
 }
 

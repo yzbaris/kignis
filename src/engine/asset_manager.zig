@@ -1,8 +1,10 @@
 const std = @import("std");
 const rl = @import("raylib");
 const handles = @import("handles.zig");
+const common = @import("common.zig");
 
 const Allocator: type = std.mem.Allocator;
+const Color = common.Color;
 
 const AssetManagerProps = struct {
     allocator: Allocator,
@@ -10,8 +12,11 @@ const AssetManagerProps = struct {
 
 const ModelAsset = struct {
     model: rl.Model,
+    mesh: ?rl.Mesh = null,
     texture: ?rl.Texture = null,
 };
+
+const ModelTexture = struct { texture: rl.Texture };
 
 pub const AssetManager = struct {
     allocator: Allocator,
@@ -105,9 +110,42 @@ pub const AssetManager = struct {
         if (self.model_registry.get(id)) |model| {
             rl.unloadModel(model.model);
             if (model.texture) |texture| rl.unloadTexture(texture);
+            if (model.mesh) |mesh| rl.unloadMesh(mesh);
 
             _ = self.model_registry.remove(id);
         }
+    }
+
+    pub fn gen_mesh(self: *AssetManager, spec: ShapeSpec) !handles.ModelHandle {
+        const id = self._gen_next_model_id();
+        const mesh: rl.Mesh = switch (spec) {
+            .plane => |p| rl.genMeshPlane(p.width, p.length, p.res_x, p.res_z),
+            .cube => |c| rl.genMeshCube(c.width, c.height, c.length),
+            .sphere => |s| rl.genMeshSphere(s.radius, s.rings, s.slices),
+            .cylinder => |c| rl.genMeshCylinder(c.radius, c.height, c.slices),
+        };
+
+        const model = try rl.loadModelFromMesh(mesh);
+        try self.model_registry.put(id, .{ .model = model, .mesh = mesh });
+
+        return id;
+    }
+
+    pub fn gen_texture(_: *AssetManager, spec: TextureSpec) !ModelTexture {
+        const img = switch (spec) {
+            .checked => |c| rl.genImageChecked(c.width, c.height, c.check_x, c.check_y, c.a.to_rl(), c.b.to_rl()),
+            .gradient_radial => |r| rl.genImageGradientRadial(r.width, r.height, r.density, r.inner.to_rl(), r.outer.to_rl()),
+            .gradient_square => |s| rl.genImageGradientSquare(s.width, s.height, s.density, s.inner.to_rl(), s.outer.to_rl()),
+        };
+        defer rl.unloadImage(img);
+
+        return .{ .texture = try rl.loadTextureFromImage(img) };
+    }
+
+    pub fn set_texture(self: *AssetManager, id: handles.ModelHandle, model_texture: ModelTexture) !void {
+        var model_asset = try self.get_model(id);
+        model_asset.texture = model_texture.texture;
+        model_asset.model.materials[0].maps[@intFromEnum(rl.MaterialMapIndex.albedo)].texture = model_texture.texture;
     }
 
     pub fn load_animations(self: *AssetManager, file_path: []const u8) !handles.AnimHandle {
@@ -165,4 +203,17 @@ pub const AssetManager = struct {
 
         return try rl.loadShader(vs_path_z, fs_path_z);
     }
+};
+
+pub const ShapeSpec = union(enum) {
+    plane: struct { width: f32, length: f32, res_x: i32 = 1, res_z: i32 = 1 },
+    cube: struct { width: f32, height: f32, length: f32 },
+    sphere: struct { radius: f32, rings: i32 = 16, slices: i32 = 16 },
+    cylinder: struct { radius: f32, height: f32, slices: i32 = 16 },
+};
+
+pub const TextureSpec = union(enum) {
+    checked: struct { width: i32, height: i32, check_x: i32, check_y: i32, a: Color, b: Color },
+    gradient_radial: struct { width: i32, height: i32, density: f32, inner: Color, outer: Color },
+    gradient_square: struct { width: i32, height: i32, density: f32, inner: Color, outer: Color },
 };

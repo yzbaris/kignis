@@ -13,12 +13,12 @@ pub const Gui = struct {
 
     pub fn draw_label(self: *Gui, rect: Rectangle, text: []const u8) i32 {
         const label_text = self.allocator.dupeZ(u8, text) catch "ERR";
-        return rg.label(common.to_rl_rect(rect), label_text);
+        return rg.label(rect.to_rl(), label_text);
     }
 
     pub fn draw_groupbox(self: *Gui, rect: Rectangle, text: []const u8) i32 {
         const label_text = self.allocator.dupeZ(u8, text) catch "ERR";
-        return rg.groupBox(common.to_rl_rect(rect), label_text);
+        return rg.groupBox(rect.to_rl(), label_text);
     }
 
     pub fn draw_float_box(self: *Gui, rect: Rectangle, value: *f32) i32 {
@@ -28,7 +28,7 @@ pub const Gui = struct {
             .{value.*},
             0,
         ) catch return 0;
-        return rg.valueBoxFloat(common.to_rl_rect(rect), &.{}, value_text, value, true);
+        return rg.valueBoxFloat(rect.to_rl(), &.{}, value_text, value, true);
     }
 
     fn to_c_str(buf: []u8, text: []const u8) [:0]const u8 {

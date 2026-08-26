@@ -1,10 +1,15 @@
 const std = @import("std");
 const rl = @import("raylib");
 const handles = @import("handles.zig");
+const common = @import("common.zig");
+const kignis_asset_manager = @import("asset_manager.zig");
 
-const AssetManager = @import("asset_manager.zig").AssetManager;
+const AssetManager = kignis_asset_manager.AssetManager;
 const ComponentId = @import("ecs/component.zig").ComponentId;
-const Vector3 = @import("common.zig").Vector3;
+const Vector3 = common.Vector3;
+const Color = common.Color;
+const ShapeSpec = kignis_asset_manager.ShapeSpec;
+const TextureSpec = kignis_asset_manager.TextureSpec;
 
 pub const Transform = struct {
     position: Vector3 = .zero(),
@@ -14,17 +19,37 @@ pub const Transform = struct {
 
 pub const StaticRenderable = struct {
     model: handles.ModelHandle,
-    tint: rl.Color = .white,
+    tint: Color = .white,
 };
 
 pub const SceneStaticRenderable = struct {
-    model_path: []const u8,
+    source: union(enum) {
+        model_path: []const u8,
+        mesh: MeshSpec,
+    },
+    tint: Color = .white,
 
     pub fn resolve_asset(self: SceneStaticRenderable, asset_manager: *AssetManager) !StaticRenderable {
-        return .{
-            .model = try asset_manager.load_model(self.model_path),
-        };
+        switch (self.source) {
+            .model_path => |path| {
+                return .{
+                    .model = try asset_manager.load_model(path),
+                    .tint = self.tint,
+                };
+            },
+            .mesh => |m| {
+                const model = try asset_manager.gen_mesh(m.shape);
+                if (m.texture) |text| try asset_manager.set_texture(model, try asset_manager.gen_texture(text));
+
+                return .{ .model = model, .tint = self.tint };
+            },
+        }
     }
+};
+
+pub const MeshSpec = struct {
+    shape: ShapeSpec,
+    texture: ?TextureSpec = null,
 };
 
 pub const AnimatedRenderable = struct {
