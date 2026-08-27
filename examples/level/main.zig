@@ -42,7 +42,7 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var engine: Engine = .init(gpa, init.io);
+    var engine: Engine = .init(.{ .allocator = gpa, .io = init.io });
     defer engine.deinit();
 
     var editor: ?Editor(DefaultSceneComponentSet) = if (app_options.editor) .init(gpa) else null;
@@ -57,7 +57,7 @@ pub fn main(init: std.process.Init) !void {
         } });
     }
 
-    var scene: ?Scene(DefaultSceneComponentSet) = if (!app_options.editor) .{ .allocator = gpa } else null;
+    var scene: ?Scene(DefaultSceneComponentSet) = if (!app_options.editor) .{} else null;
     defer if (scene) |*s| s.deinit();
 
     if (scene) |*s| {

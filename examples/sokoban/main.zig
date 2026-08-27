@@ -21,11 +21,11 @@ const AssetManager = ecs_engine.AssetManager;
 const Phase = ecs_engine.Phase;
 
 const level_paths = [_][]const u8{
-    "examples/sokoban/levels/level_01.json",
-    "examples/sokoban/levels/level_02.json",
-    "examples/sokoban/levels/level_03.json",
-    "examples/sokoban/levels/level_04.json",
-    "examples/sokoban/levels/level_05.json",
+    "levels/level_01.json",
+    "levels/level_02.json",
+    "levels/level_03.json",
+    "levels/level_04.json",
+    "levels/level_05.json",
 };
 
 pub const Vector2 = struct {
@@ -96,7 +96,11 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var engine: Engine = .init(gpa, init.io);
+    var engine: Engine = .init(.{
+        .allocator = gpa,
+        .io = init.io,
+        .assets_root = "examples/sokoban/assets",
+    });
     defer engine.deinit();
 
     const board_pixel_unit: f32 = 10;
@@ -154,7 +158,7 @@ pub const SokobanBoard = struct {
     pub fn load(self: *SokobanBoard, engine: *Engine, path: []const u8) !void {
         try self.unload(engine);
 
-        var scene: Scene(SokobanComponentSet) = .{ .allocator = self.allocator };
+        var scene: Scene(SokobanComponentSet) = .{};
         defer scene.deinit();
 
         try scene.load_scene_from_json(engine, path);

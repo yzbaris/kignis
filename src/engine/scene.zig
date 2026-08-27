@@ -22,19 +22,21 @@ pub const DefaultSceneStructre = SceneStructure(DefaultSceneComponentSet);
 
 pub fn Scene(comptime ComponentSet: type) type {
     return struct {
-        allocator: std.mem.Allocator,
-
         const Self = @This();
 
-        pub fn load_scene_from_json(self: Self, engine: *Engine, path: []const u8) !void {
-            var parsed = try util.load_json_file(SceneStructure(ComponentSet), engine.io, self.allocator, path);
+        pub fn load_scene_from_json(self: Self, engine: *Engine, scene_asset_path: []const u8) !void {
+            const file_path = try std.Io.Dir.path.join(engine.allocator, &.{ engine.assets_root, scene_asset_path });
+            defer engine.allocator.free(file_path);
+
+            var parsed = try util.load_json_file(SceneStructure(ComponentSet), engine.io, engine.allocator, file_path);
             defer parsed.deinit();
 
-            try self.load_scene(parsed.value, &engine.world, &engine.asset_manager);
+            try self.load_scene(engine, parsed.value);
         }
 
-        pub fn load_scene(_: Self, scene_file: SceneStructure(ComponentSet), world: *World, asset_manager: *AssetManager) !void {
+        pub fn load_scene(_: Self, engine: *Engine, scene_file: SceneStructure(ComponentSet)) !void {
             const fields = @typeInfo(ComponentSet).@"struct".fields;
+            var world = &engine.world;
 
             for (scene_file.entities) |*scene_entities| {
                 var comp_ids: [fields.len]ComponentId = undefined;
@@ -49,7 +51,7 @@ pub fn Scene(comptime ComponentSet: type) type {
                             const ReturnType = @typeInfo(@TypeOf(OptChildType.resolve_asset)).@"fn".return_type.?;
                             const RuntimeChild = @typeInfo(ReturnType).error_union.payload;
 
-                            var resolved: RuntimeChild = try value.resolve_asset(asset_manager);
+                            var resolved: RuntimeChild = try value.resolve_asset(&engine.asset_manager);
                             comp_ids[count] = try world.get_or_register_comp(RuntimeChild);
                             comp_data[count] = &resolved;
                         } else {

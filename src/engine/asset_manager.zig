@@ -8,6 +8,7 @@ const Color = common.Color;
 
 const AssetManagerProps = struct {
     allocator: Allocator,
+    assets_root: []const u8,
 };
 
 const ModelAsset = struct {
@@ -20,6 +21,7 @@ const ModelTexture = struct { texture: rl.Texture };
 
 pub const AssetManager = struct {
     allocator: Allocator,
+    assets_root: []const u8,
     model_registry: std.AutoHashMap(handles.ModelHandle, ModelAsset),
     model_path_map: std.StringHashMap(handles.ModelHandle),
     animation_registry: std.AutoHashMap(handles.AnimHandle, []rl.ModelAnimation),
@@ -30,6 +32,7 @@ pub const AssetManager = struct {
     pub fn init(props: AssetManagerProps) AssetManager {
         return .{
             .allocator = props.allocator,
+            .assets_root = props.assets_root,
             .model_registry = .init(props.allocator),
             .model_path_map = .init(props.allocator),
             .animation_registry = .init(props.allocator),
@@ -67,6 +70,10 @@ pub const AssetManager = struct {
         return @enumFromInt(self._anim_next_id);
     }
 
+    pub fn asset_path_to_file_path(self: *AssetManager, asset_path: []const u8) ![]const u8 {
+        return try std.Io.Dir.path.join(self.allocator, &.{ self.assets_root, asset_path });
+    }
+
     pub fn register_model(self: *AssetManager, model: rl.Model, texture: ?rl.Texture) !handles.ModelHandle {
         const id = self._gen_next_model_id();
 
@@ -75,24 +82,30 @@ pub const AssetManager = struct {
         return id;
     }
 
-    pub fn load_model(self: *AssetManager, file_path: []const u8) !handles.ModelHandle {
-        if (self.model_path_map.get(file_path)) |val| {
+    pub fn load_model(self: *AssetManager, asset_path: []const u8) !handles.ModelHandle {
+        if (self.model_path_map.get(asset_path)) |val| {
             return val;
         }
 
         const id = self._gen_next_model_id();
-        try self.model_path_map.put(file_path, id);
+        try self.model_path_map.put(asset_path, id);
 
-        const model = try self.load_rl_model(file_path);
+        const model_file_path = try self.asset_path_to_file_path(asset_path);
+        defer self.allocator.free(model_file_path);
+
+        const model = try self.load_rl_model(model_file_path);
         try self.model_registry.put(id, .{ .model = model });
 
         return id;
     }
 
-    pub fn load_model_instance(self: *AssetManager, file_path: []const u8) !handles.ModelHandle {
+    pub fn load_model_instance(self: *AssetManager, asset_path: []const u8) !handles.ModelHandle {
         const id = self._gen_next_model_id();
 
-        const model = try self.load_rl_model(file_path);
+        const model_file_path = try self.asset_path_to_file_path(asset_path);
+        defer self.allocator.free(model_file_path);
+
+        const model = try self.load_rl_model(model_file_path);
         try self.model_registry.put(id, .{ .model = model });
 
         return id;
@@ -147,15 +160,18 @@ pub const AssetManager = struct {
         model_asset.model.materials[0].maps[@intFromEnum(rl.MaterialMapIndex.albedo)].texture = model_texture.texture;
     }
 
-    pub fn load_animations(self: *AssetManager, file_path: []const u8) !handles.AnimHandle {
-        if (self.anim_path_map.get(file_path)) |val| {
+    pub fn load_animations(self: *AssetManager, asset_path: []const u8) !handles.AnimHandle {
+        if (self.anim_path_map.get(asset_path)) |val| {
             return val;
         }
 
         const id = self._gen_next_anim_id();
-        try self.anim_path_map.put(file_path, id);
+        try self.anim_path_map.put(asset_path, id);
 
-        const animations = try self.load_rl_animations(file_path);
+        const anim_file_path = try self.asset_path_to_file_path(asset_path);
+        defer self.allocator.free(anim_file_path);
+
+        const animations = try self.load_rl_animations(anim_file_path);
         try self.animation_registry.put(id, animations);
 
         return id;

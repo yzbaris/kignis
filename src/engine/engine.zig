@@ -38,16 +38,19 @@ pub const Engine = struct {
     world: World,
     systems: std.AutoHashMap(Phase, std.ArrayList(System)),
     camera: Camera,
+    assets_root: []const u8,
 
-    pub fn init(allocator: Allocator, io: std.Io) Engine {
+    pub fn init(options: EngineOptions) Engine {
         return .{
-            .allocator = allocator,
-            .io = io,
+            .allocator = options.allocator,
+            .io = options.io,
+            .assets_root = options.assets_root,
             .asset_manager = .init(.{
-                .allocator = allocator,
+                .allocator = options.allocator,
+                .assets_root = options.assets_root,
             }),
-            .world = .init(allocator),
-            .systems = .init(allocator),
+            .world = .init(options.allocator),
+            .systems = .init(options.allocator),
             .camera = .init(.{ .pos = .init(10, 10, 10) }),
         };
     }
@@ -101,4 +104,10 @@ pub const Engine = struct {
     pub fn get_frame_time(_: *Engine) f32 {
         return rl.getFrameTime();
     }
+};
+
+const EngineOptions = struct {
+    allocator: Allocator,
+    io: std.Io,
+    assets_root: []const u8 = "assets/",
 };

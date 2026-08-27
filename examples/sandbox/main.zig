@@ -30,7 +30,7 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var kignis: Engine = .init(gpa, init.io);
+    var kignis: Engine = .init(.{ .allocator = gpa, .io = init.io });
     defer kignis.deinit();
 
     var world: *World = &kignis.world;
