@@ -16,7 +16,7 @@ pub const App = struct {
         rl.closeWindow();
     }
 
-    pub fn is_running() bool {
+    pub fn should_close() bool {
         return rl.windowShouldClose();
     }
 };

@@ -112,7 +112,7 @@ pub fn main(init: std.process.Init) !void {
     try sokoban.load(&engine, init.io, level_paths[level_idx]);
     frame_camera(&engine, &sokoban);
 
-    while (!App.is_running()) {
+    while (!App.should_close()) {
         if (rl.isKeyPressed(.n) or sokoban.is_board_completed()) {
             level_idx = (level_idx + 1) % level_paths.len;
             try sokoban.load(&engine, init.io, level_paths[level_idx]);

@@ -99,7 +99,7 @@ pub fn main(init: std.process.Init) !void {
         try world.spawn(player, &player_comp_ids, &player_comp_data_list);
     }
 
-    while (!App.is_running()) {
+    while (!App.should_close()) {
         try kignis.run_systems();
     }
 }

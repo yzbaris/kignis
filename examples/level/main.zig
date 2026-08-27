@@ -70,7 +70,7 @@ pub fn main(init: std.process.Init) !void {
 
     try engine.add_system(.render_3d, .stateless(render_static_system));
 
-    while (!App.is_running()) {
+    while (!App.should_close()) {
         try engine.run_systems();
     }
 }
