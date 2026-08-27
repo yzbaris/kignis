@@ -89,7 +89,6 @@ pub fn main(init: std.process.Init) !void {
     const gpa = std.heap.page_allocator;
 
     try App.init(.{
-        .allocator = gpa,
         .title = "Sokoban",
         .window_width = 1200,
         .window_height = 800,
@@ -97,7 +96,6 @@ pub fn main(init: std.process.Init) !void {
     defer App.close();
 
     var engine: Engine = .init(.{
-        .allocator = gpa,
         .io = init.io,
         .assets_root = "examples/sokoban/assets",
     });

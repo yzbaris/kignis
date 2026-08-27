@@ -32,8 +32,8 @@ pub const System = struct {
 pub const Phase = enum { update, render_3d, render_ui };
 
 pub const Engine = struct {
-    allocator: Allocator,
     io: std.Io,
+    allocator: Allocator,
     asset_manager: AssetManager,
     world: World,
     systems: std.AutoHashMap(Phase, std.ArrayList(System)),
@@ -41,16 +41,17 @@ pub const Engine = struct {
     assets_root: []const u8,
 
     pub fn init(options: EngineOptions) Engine {
+        const allocator = std.heap.page_allocator;
         return .{
-            .allocator = options.allocator,
+            .allocator = allocator,
             .io = options.io,
             .assets_root = options.assets_root,
             .asset_manager = .init(.{
-                .allocator = options.allocator,
+                .allocator = allocator,
                 .assets_root = options.assets_root,
             }),
-            .world = .init(options.allocator),
-            .systems = .init(options.allocator),
+            .world = .init(allocator),
+            .systems = .init(allocator),
             .camera = .init(.{ .pos = .init(10, 10, 10) }),
         };
     }
@@ -107,7 +108,6 @@ pub const Engine = struct {
 };
 
 const EngineOptions = struct {
-    allocator: Allocator,
     io: std.Io,
     assets_root: []const u8 = "assets/",
 };

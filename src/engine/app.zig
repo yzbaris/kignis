@@ -5,8 +5,7 @@ pub const App = struct {
     pub fn init(prop: AppProperties) !void {
         rl.setTargetFPS(prop.target_fps);
 
-        const window_title = try prop.allocator.dupeSentinel(u8, prop.title, 0);
-        rl.initWindow(prop.window_width, prop.window_height, window_title);
+        rl.initWindow(prop.window_width, prop.window_height, prop.title);
 
         const c_val: rl.TraceLogLevel = @enumFromInt(@as(c_int, @intCast(@intFromEnum(prop.log_level))));
         rl.setTraceLogLevel(c_val);
@@ -22,9 +21,8 @@ pub const App = struct {
 };
 
 const AppProperties = struct {
-    allocator: std.mem.Allocator,
     target_fps: i32 = 60,
-    title: []const u8 = "Kignis",
+    title: [:0]const u8 = "Kignis",
     window_width: i32 = 200,
     window_height: i32 = 400,
     log_level: AppLogLevel = AppLogLevel.info,

@@ -35,14 +35,13 @@ pub fn main(init: std.process.Init) !void {
     }
 
     try App.init(.{
-        .allocator = gpa,
         .title = "level demo",
         .window_width = 800,
         .window_height = 500,
     });
     defer App.close();
 
-    var engine: Engine = .init(.{ .allocator = gpa, .io = init.io });
+    var engine: Engine = .init(.{ .io = init.io });
     defer engine.deinit();
 
     var editor: ?Editor(DefaultSceneComponentSet) = if (app_options.editor) .init(gpa) else null;
