@@ -53,6 +53,8 @@ pub const World = struct {
         self.archetypes = .empty;
         self.entity_locations = .init(self.allocator);
         self.component_registry = .init(self.allocator);
+        self.next_comp_id = 0;
+        self.next_entity = 0;
     }
 
     pub fn create_entity(self: *World) Entity {
