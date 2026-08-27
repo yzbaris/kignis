@@ -5,6 +5,7 @@ const ecs_component = @import("ecs/component.zig");
 const AssetManager = @import("asset_manager.zig").AssetManager;
 const Entity = @import("ecs/entity.zig").Entity;
 const World = @import("ecs/world.zig").World;
+const Engine = @import("engine.zig").Engine;
 const DefaultSceneComponentSet = @import("components.zig").DefaultSceneComponentSet;
 const ComponentId = ecs_component.ComponentId;
 const ComponentDataPtr = ecs_component.ComponentDataPtr;
@@ -25,11 +26,11 @@ pub fn Scene(comptime ComponentSet: type) type {
 
         const Self = @This();
 
-        pub fn load_scene_from_json(self: Self, io: std.Io, path: []const u8, world: *World, asset_manager: *AssetManager) !void {
-            var parsed = try util.load_json_file(SceneStructure(ComponentSet), io, self.allocator, path);
+        pub fn load_scene_from_json(self: Self, engine: *Engine, path: []const u8) !void {
+            var parsed = try util.load_json_file(SceneStructure(ComponentSet), engine.io, self.allocator, path);
             defer parsed.deinit();
 
-            try self.load_scene(parsed.value, world, asset_manager);
+            try self.load_scene(parsed.value, &engine.world, &engine.asset_manager);
         }
 
         pub fn load_scene(_: Self, scene_file: SceneStructure(ComponentSet), world: *World, asset_manager: *AssetManager) !void {

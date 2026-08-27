@@ -1,6 +1,6 @@
 const std = @import("std");
 const util = @import("util.zig");
-const Io = std.Io;
+const Engine = @import("engine.zig").Engine;
 
 const config_path: []const u8 = "./config.json";
 
@@ -15,7 +15,7 @@ pub const Config = struct {
 
 pub var current = Config{};
 
-pub fn load(io: Io, allocator: std.mem.Allocator) !void {
-    const parsed = try util.load_json_file(Config, io, allocator, config_path);
+pub fn load(engine: *Engine) !void {
+    const parsed = try util.load_json_file(Config, engine.io, engine.allocator, config_path);
     current = parsed.value;
 }

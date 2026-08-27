@@ -96,7 +96,7 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var engine: Engine = .init(gpa);
+    var engine: Engine = .init(gpa, init.io);
     defer engine.deinit();
 
     const board_pixel_unit: f32 = 10;
@@ -109,13 +109,13 @@ pub fn main(init: std.process.Init) !void {
     try engine.add_system(.render_3d, .stateless(render_static_system));
 
     var level_idx: usize = 0;
-    try sokoban.load(&engine, init.io, level_paths[level_idx]);
+    try sokoban.load(&engine, level_paths[level_idx]);
     frame_camera(&engine, &sokoban);
 
     while (!App.should_close()) {
         if (rl.isKeyPressed(.n) or sokoban.is_board_completed()) {
             level_idx = (level_idx + 1) % level_paths.len;
-            try sokoban.load(&engine, init.io, level_paths[level_idx]);
+            try sokoban.load(&engine, level_paths[level_idx]);
             frame_camera(&engine, &sokoban);
         }
 
@@ -151,13 +151,13 @@ pub const SokobanBoard = struct {
         self.map.deinit();
     }
 
-    pub fn load(self: *SokobanBoard, engine: *Engine, io: std.Io, path: []const u8) !void {
+    pub fn load(self: *SokobanBoard, engine: *Engine, path: []const u8) !void {
         try self.unload(engine);
 
         var scene: Scene(SokobanComponentSet) = .{ .allocator = self.allocator };
         defer scene.deinit();
 
-        try scene.load_scene_from_json(io, path, &engine.world, &engine.asset_manager);
+        try scene.load_scene_from_json(engine, path);
 
         try self.index_pieces(&engine.world);
     }

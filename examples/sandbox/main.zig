@@ -20,7 +20,6 @@ const Phase = kignis_engine.Phase;
 const Velocity = struct { speed: f32, acc: f32 };
 
 pub fn main(init: std.process.Init) !void {
-    _ = init;
     const gpa = std.heap.page_allocator;
 
     try App.init(.{
@@ -31,7 +30,7 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var kignis: Engine = .init(gpa);
+    var kignis: Engine = .init(gpa, init.io);
     defer kignis.deinit();
 
     var world: *World = &kignis.world;

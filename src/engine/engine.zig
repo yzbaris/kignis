@@ -33,14 +33,16 @@ pub const Phase = enum { update, render_3d, render_ui };
 
 pub const Engine = struct {
     allocator: Allocator,
+    io: std.Io,
     asset_manager: AssetManager,
     world: World,
     systems: std.AutoHashMap(Phase, std.ArrayList(System)),
     camera: Camera,
 
-    pub fn init(allocator: Allocator) Engine {
+    pub fn init(allocator: Allocator, io: std.Io) Engine {
         return .{
             .allocator = allocator,
+            .io = io,
             .asset_manager = .init(.{
                 .allocator = allocator,
             }),

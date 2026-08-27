@@ -42,10 +42,8 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var engine: Engine = .init(gpa);
+    var engine: Engine = .init(gpa, init.io);
     defer engine.deinit();
-
-    const world: *World = &engine.world;
 
     var editor: ?Editor(DefaultSceneComponentSet) = if (app_options.editor) .init(gpa) else null;
     defer if (editor) |*e| e.deinit();
@@ -63,7 +61,7 @@ pub fn main(init: std.process.Init) !void {
     defer if (scene) |*s| s.deinit();
 
     if (scene) |*s| {
-        try s.load_scene_from_json(init.io, app_options.level_path, world, &engine.asset_manager);
+        try s.load_scene_from_json(&engine, app_options.level_path);
     }
 
     engine.camera.frame(.init(1, 0.3, 0.5), .init(1, 1, 1), 6, 1.0);
