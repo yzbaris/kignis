@@ -1,5 +1,9 @@
 const std = @import("std");
 const rl = @import("raylib");
+const platform = @import("platform.zig");
+
+const App = @import("app.zig").App;
+
 const AssetManager = @import("asset_manager.zig").AssetManager;
 const World = @import("ecs/world.zig").World;
 const Camera = @import("camera.zig").Camera;
@@ -41,17 +45,16 @@ pub const Engine = struct {
     assets_root: []const u8,
 
     pub fn init(options: EngineOptions) Engine {
-        const allocator = std.heap.page_allocator;
         return .{
-            .allocator = allocator,
+            .allocator = options.allocator,
             .io = options.io,
             .assets_root = options.assets_root,
             .asset_manager = .init(.{
-                .allocator = allocator,
+                .allocator = options.allocator,
                 .assets_root = options.assets_root,
             }),
-            .world = .init(allocator),
-            .systems = .init(allocator),
+            .world = .init(options.allocator),
+            .systems = .init(options.allocator),
             .camera = .init(.{ .pos = .init(10, 10, 10) }),
         };
     }
@@ -69,6 +72,14 @@ pub const Engine = struct {
         self.systems.deinit();
     }
 
+    pub fn run(self: *Engine) !void {
+        try App.run(self, struct {
+            fn frame(ctx: *anyopaque) anyerror!void {
+                try _run_systems(@ptrCast(@alignCast(ctx)));
+            }
+        }.frame);
+    }
+
     pub fn add_system(self: *Engine, phase: Phase, system: System) !void {
         var entry = try self.systems.getOrPut(phase);
 
@@ -79,7 +90,7 @@ pub const Engine = struct {
         try entry.value_ptr.append(self.allocator, system);
     }
 
-    pub fn run_systems(self: *Engine) !void {
+    pub fn _run_systems(self: *Engine) !void {
         self.camera.update();
         try self.run_phase(.update);
 
@@ -108,6 +119,7 @@ pub const Engine = struct {
 };
 
 const EngineOptions = struct {
+    allocator: Allocator = platform.default_allocator,
     io: std.Io,
-    assets_root: []const u8 = "assets/",
+    assets_root: []const u8 = platform.default_assets_root,
 };

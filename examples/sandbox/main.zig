@@ -19,7 +19,7 @@ const Phase = kignis_engine.Phase;
 
 const Velocity = struct { speed: f32, acc: f32 };
 
-pub fn main(init: std.process.Init) !void {
+pub fn main(_: std.process.Init) !void {
     try App.init(.{
         .title = "Kignis",
         .window_width = 800,
@@ -27,7 +27,7 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var kignis: Engine = .init(.{ .io = init.io });
+    var kignis: Engine = .init(.{ .io = App.io() });
     defer kignis.deinit();
 
     var world: *World = &kignis.world;
@@ -95,9 +95,7 @@ pub fn main(init: std.process.Init) !void {
         try world.spawn(player, &player_comp_ids, &player_comp_data_list);
     }
 
-    while (!App.should_close()) {
-        try kignis.run_systems();
-    }
+    try kignis.run();
 }
 
 pub fn render_static_system(_: *anyopaque, engine: *Engine) anyerror!void {

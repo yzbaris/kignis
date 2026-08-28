@@ -41,7 +41,7 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var engine: Engine = .init(.{ .io = init.io });
+    var engine: Engine = .init(.{ .io = App.io() });
     defer engine.deinit();
 
     var editor: ?Editor(DefaultSceneComponentSet) = if (app_options.editor) .init(gpa) else null;
@@ -67,9 +67,7 @@ pub fn main(init: std.process.Init) !void {
 
     try engine.add_system(.render_3d, .stateless(render_static_system));
 
-    while (!App.should_close()) {
-        try engine.run_systems();
-    }
+    try engine.run();
 }
 
 pub fn render_static_system(_: *anyopaque, engine: *Engine) anyerror!void {

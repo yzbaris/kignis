@@ -1,10 +1,16 @@
 const std = @import("std");
 const rl = @import("raylib");
+const platform = @import("platform.zig");
+
+var threaded: std.Io.Threaded = undefined;
+var initialized: bool = false;
 
 pub const App = struct {
     pub fn init(prop: AppProperties) !void {
-        rl.setTargetFPS(prop.target_fps);
+        threaded = .init(platform.default_allocator, .{});
+        initialized = true;
 
+        rl.setTargetFPS(prop.target_fps);
         rl.initWindow(prop.window_width, prop.window_height, prop.title);
 
         const c_val: rl.TraceLogLevel = @enumFromInt(@as(c_int, @intCast(@intFromEnum(prop.log_level))));
@@ -15,8 +21,15 @@ pub const App = struct {
         rl.closeWindow();
     }
 
-    pub fn should_close() bool {
-        return rl.windowShouldClose();
+    pub fn io() std.Io {
+        std.debug.assert(initialized);
+        return threaded.io();
+    }
+
+    pub fn run(ctx: *anyopaque, frame: *const fn (*anyopaque) anyerror!void) !void {
+        if (platform.is_web) {} else {
+            while (!rl.windowShouldClose()) try frame(ctx);
+        }
     }
 };
 

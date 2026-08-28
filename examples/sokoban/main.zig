@@ -27,6 +27,7 @@ const level_paths = [_][]const u8{
     "levels/level_04.json",
     "levels/level_05.json",
 };
+var level_idx: usize = 0;
 
 pub const Vector2 = struct {
     x: f32,
@@ -85,7 +86,7 @@ pub const SokobanComponentSet = struct {
     player_controllers: ?PlayerController = null,
 };
 
-pub fn main(init: std.process.Init) !void {
+pub fn main(_: std.process.Init) !void {
     const gpa = std.heap.page_allocator;
 
     try App.init(.{
@@ -96,7 +97,7 @@ pub fn main(init: std.process.Init) !void {
     defer App.close();
 
     var engine: Engine = .init(.{
-        .io = init.io,
+        .io = App.io(),
         .assets_root = "examples/sokoban/assets",
     });
     defer engine.deinit();
@@ -105,24 +106,16 @@ pub fn main(init: std.process.Init) !void {
     var sokoban: SokobanBoard = .init(gpa, .init(board_pixel_unit));
     defer sokoban.deinit();
 
+    try engine.add_system(.update, .bind(SokobanBoard, &sokoban, sokoban_system));
     try engine.add_system(.update, .bind(SokobanBoard, &sokoban, board_update_system));
     try engine.add_system(.update, .bind(SokobanBoard, &sokoban, player_control_system));
     try engine.add_system(.update, .bind(SokobanBoard, &sokoban, move_system));
     try engine.add_system(.render_3d, .stateless(render_static_system));
 
-    var level_idx: usize = 0;
     try sokoban.load(&engine, level_paths[level_idx]);
     frame_camera(&engine, &sokoban);
 
-    while (!App.should_close()) {
-        if (rl.isKeyPressed(.n) or sokoban.is_board_completed()) {
-            level_idx = (level_idx + 1) % level_paths.len;
-            try sokoban.load(&engine, level_paths[level_idx]);
-            frame_camera(&engine, &sokoban);
-        }
-
-        try engine.run_systems();
-    }
+    try engine.run();
 }
 
 fn frame_camera(engine: *Engine, board: *SokobanBoard) void {
@@ -307,6 +300,14 @@ const BoardPieceInfo = struct {
         return .{ .id = id, .pos = pos, .kind = kind, .world_offset = world_offset };
     }
 };
+
+pub fn sokoban_system(board: *SokobanBoard, engine: *Engine) anyerror!void {
+    if (rl.isKeyPressed(.n) or board.is_board_completed()) {
+        level_idx = (level_idx + 1) % level_paths.len;
+        try board.load(engine, level_paths[level_idx]);
+        frame_camera(engine, board);
+    }
+}
 
 pub fn render_static_system(_: *anyopaque, engine: *Engine) anyerror!void {
     const comp_tr = try engine.world.get_or_register_comp(Transform);
