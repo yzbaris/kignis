@@ -41,7 +41,7 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var engine: Engine = .init(.{ .io = App.io() });
+    var engine: Engine = .init(.{ .io = init.io });
     defer engine.deinit();
 
     var editor: ?Editor(DefaultSceneComponentSet) = if (app_options.editor) .init(gpa) else null;

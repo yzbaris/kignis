@@ -19,7 +19,7 @@ const Phase = kignis_engine.Phase;
 
 const Velocity = struct { speed: f32, acc: f32 };
 
-pub fn main(_: std.process.Init) !void {
+pub fn main(init: std.process.Init) !void {
     try App.init(.{
         .title = "Kignis",
         .window_width = 800,
@@ -27,7 +27,7 @@ pub fn main(_: std.process.Init) !void {
     });
     defer App.close();
 
-    var kignis: Engine = .init(.{ .io = App.io() });
+    var kignis: Engine = .init(.{ .io = init.io });
     defer kignis.deinit();
 
     var world: *World = &kignis.world;

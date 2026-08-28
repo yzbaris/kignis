@@ -86,9 +86,7 @@ pub const SokobanComponentSet = struct {
     player_controllers: ?PlayerController = null,
 };
 
-pub fn main(_: std.process.Init) !void {
-    const gpa = std.heap.page_allocator;
-
+pub fn main(init: std.process.Init) !void {
     try App.init(.{
         .title = "Sokoban",
         .window_width = 1200,
@@ -97,13 +95,13 @@ pub fn main(_: std.process.Init) !void {
     defer App.close();
 
     var engine: Engine = .init(.{
-        .io = App.io(),
+        .io = init.io,
         .assets_root = "examples/sokoban/assets",
     });
     defer engine.deinit();
 
     const board_pixel_unit: f32 = 10;
-    var sokoban: SokobanBoard = .init(gpa, .init(board_pixel_unit));
+    var sokoban: SokobanBoard = .init(engine.allocator, .init(board_pixel_unit));
     defer sokoban.deinit();
 
     try engine.add_system(.update, .bind(SokobanBoard, &sokoban, sokoban_system));
@@ -115,7 +113,10 @@ pub fn main(_: std.process.Init) !void {
     try sokoban.load(&engine, level_paths[level_idx]);
     frame_camera(&engine, &sokoban);
 
-    try engine.run();
+    engine.run() catch |err| {
+        std.debug.print("Engine crashed: {t}", .{err});
+        return err;
+    };
 }
 
 fn frame_camera(engine: *Engine, board: *SokobanBoard) void {

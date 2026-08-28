@@ -1,4 +1,5 @@
 const std = @import("std");
+const rlz = @import("raylib_zig");
 
 pub fn build(b: *std.Build) !void {
     const io = b.graph.io;
@@ -43,6 +44,46 @@ pub fn build(b: *std.Build) !void {
 
         const main_rel = try std.fs.path.join(b.allocator, &.{ entry.name, "main.zig" });
         examples_dir.access(io, main_rel, .{}) catch continue; // skip dirs without a main.zig
+
+        if (target.query.os_tag == .emscripten) {
+            const emsdk = rlz.emsdk;
+            const wasm = b.addLibrary(.{
+                .name = entry.name,
+                .root_module = b.createModule(.{
+                    .root_source_file = b.path(b.pathJoin(&.{ "examples", entry.name, "main.zig" })),
+                    .target = target,
+                    .optimize = optimize,
+                }),
+            });
+            addRaylib(b, wasm, raylib_artifact);
+
+            wasm.root_module.addImport("engine", engine);
+            wasm.root_module.addImport("editor", editor);
+            wasm.root_module.addImport("raylib", raylib);
+
+            const install_dir: std.Build.InstallDir = .{ .custom = "web" };
+            const emcc_flags = emsdk.emccDefaultFlags(b.allocator, .{ .optimize = optimize });
+            const emcc_settings = emsdk.emccDefaultSettings(b.allocator, .{ .optimize = optimize, .memory_growth = true });
+
+            const emcc_step = emsdk.emccStep(b, raylib_artifact, wasm, .{
+                .optimize = optimize,
+                .flags = emcc_flags,
+                .settings = emcc_settings,
+                .install_dir = install_dir,
+                .embed_paths = &.{.{
+                    .src_path = b.pathJoin(&.{ "examples", entry.name, "assets" }),
+                    .virtual_path = b.pathJoin(&.{ "examples", entry.name, "assets" }),
+                }},
+            });
+            b.getInstallStep().dependOn(emcc_step);
+
+            const html_filename = b.fmt("{s}.html", .{entry.name});
+            const emrun_step = emsdk.emrunStep(b, b.getInstallPath(install_dir, html_filename), &.{});
+
+            emrun_step.dependOn(emcc_step);
+            b.step(b.fmt("run-{s}", .{entry.name}), "Run in browser").dependOn(emrun_step);
+            continue;
+        }
 
         const example = b.addExecutable(.{
             .name = entry.name,
