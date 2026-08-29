@@ -27,8 +27,8 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var kignis: Engine = .init(.{ .io = init.io });
-    defer kignis.deinit();
+    var kignis: *Engine = try .create(.{ .io = init.io });
+    defer kignis.destroy();
 
     var world: *World = &kignis.world;
 

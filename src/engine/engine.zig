@@ -44,8 +44,9 @@ pub const Engine = struct {
     camera: Camera,
     assets_root: []const u8,
 
-    pub fn init(options: EngineOptions) Engine {
-        return .{
+    pub fn create(options: EngineOptions) !*Engine {
+        const self = try options.allocator.create(Engine);
+        self.* = .{
             .allocator = options.allocator,
             .io = options.io,
             .assets_root = options.assets_root,
@@ -57,6 +58,7 @@ pub const Engine = struct {
             .systems = .init(options.allocator),
             .camera = .init(.{ .pos = .init(10, 10, 10) }),
         };
+        return self;
     }
 
     pub fn deinit(self: *Engine) void {
@@ -70,6 +72,11 @@ pub const Engine = struct {
         }
 
         self.systems.deinit();
+    }
+
+    pub fn destroy(self: *Engine) void {
+        self.deinit();
+        self.allocator.destroy(self);
     }
 
     pub fn run(self: *Engine) !void {

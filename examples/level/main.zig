@@ -41,14 +41,14 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var engine: Engine = .init(.{ .io = init.io });
-    defer engine.deinit();
+    var engine: *Engine = try .create(.{ .io = init.io });
+    defer engine.destroy();
 
     var editor: ?Editor(DefaultSceneComponentSet) = if (app_options.editor) .init(gpa) else null;
     defer if (editor) |*e| e.deinit();
 
     if (editor) |*e| {
-        try e.setup(&engine);
+        try e.setup(engine);
         try e.create_scene_entity(.{ .transforms = .{
             .position = .init(12, 44.5, 124),
             .rotation = .init(1, 2, 4),
@@ -60,7 +60,7 @@ pub fn main(init: std.process.Init) !void {
     defer if (scene) |*s| s.deinit();
 
     if (scene) |*s| {
-        try s.load_scene_from_json(&engine, app_options.level_path);
+        try s.load_scene_from_json(engine, app_options.level_path);
     }
 
     engine.camera.frame(.init(1, 0.3, 0.5), .init(1, 1, 1), 6, 1.0);

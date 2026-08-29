@@ -71,15 +71,24 @@ pub fn build(b: *std.Build) !void {
                 .memory_growth = true,
             });
 
+            const assets_rel = b.pathJoin(&.{ entry.name, "assets" });
+            var has_assets = true;
+            examples_dir.access(io, assets_rel, .{}) catch {
+                has_assets = false;
+            };
+
             const emcc_step = emsdk.emccStep(b, raylib_artifact, wasm, .{
                 .optimize = optimize,
                 .flags = emcc_flags,
                 .settings = emcc_settings,
                 .install_dir = install_dir,
-                .embed_paths = &.{.{
-                    .src_path = b.pathJoin(&.{ "examples", entry.name, "assets" }),
-                    .virtual_path = b.pathJoin(&.{ "examples", entry.name, "assets" }),
-                }},
+                .embed_paths = if (has_assets)
+                    &.{.{
+                        .src_path = b.pathJoin(&.{ "examples", entry.name, "assets" }),
+                        .virtual_path = b.pathJoin(&.{ "examples", entry.name, "assets" }),
+                    }}
+                else
+                    null,
             });
             b.getInstallStep().dependOn(emcc_step);
 

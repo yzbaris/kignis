@@ -19,7 +19,6 @@ const Entity = ecs_engine.Entity;
 const ComponentId = ecs_engine.ComponentId;
 const AssetManager = ecs_engine.AssetManager;
 const Phase = ecs_engine.Phase;
-const Platform = ecs_engine.Platform;
 
 const level_paths = [_][]const u8{
     "levels/level_01.json",
@@ -87,7 +86,7 @@ pub const SokobanComponentSet = struct {
     player_controllers: ?PlayerController = null,
 };
 
-var game_engine: Engine = undefined;
+var game_engine: *Engine = undefined;
 var sokoban: SokobanBoard = undefined;
 
 pub fn main(init: std.process.Init) !void {
@@ -98,11 +97,10 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    game_engine = .init(.{
+    game_engine = try .create(.{
         .io = init.io,
-        .assets_root = if (Platform.is_web) "/examples/sokoban/assets" else "examples/sokoban/assets",
     });
-    defer game_engine.deinit();
+    defer game_engine.destroy();
 
     const board_pixel_unit: f32 = 10;
     sokoban = .init(game_engine.allocator, .init(board_pixel_unit));
@@ -114,8 +112,8 @@ pub fn main(init: std.process.Init) !void {
     try game_engine.add_system(.update, .bind(SokobanBoard, &sokoban, move_system));
     try game_engine.add_system(.render_3d, .stateless(render_static_system));
 
-    try sokoban.load(&game_engine, level_paths[level_idx]);
-    frame_camera(&game_engine, &sokoban);
+    try sokoban.load(game_engine, level_paths[level_idx]);
+    frame_camera(game_engine, &sokoban);
 
     game_engine.run() catch |err| {
         std.debug.print("Engine crashed: {t}", .{err});
