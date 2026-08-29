@@ -35,12 +35,18 @@ pub const System = struct {
 
 pub const Phase = enum { update, render_3d, render_ui };
 
+const Resource = struct {
+    ptr: *anyopaque,
+    destroy: *const fn (Allocator, *anyopaque) void,
+};
+
 pub const Engine = struct {
     io: std.Io,
     allocator: Allocator,
     asset_manager: AssetManager,
     world: World,
     systems: std.AutoHashMap(Phase, std.ArrayList(System)),
+    resources: std.ArrayList(Resource),
     camera: Camera,
     assets_root: []const u8,
 
@@ -56,12 +62,42 @@ pub const Engine = struct {
             }),
             .world = .init(options.allocator),
             .systems = .init(options.allocator),
+            .resources = .empty,
             .camera = .init(.{ .pos = .init(10, 10, 10) }),
         };
         return self;
     }
 
+    pub fn add_resource(self: *Engine, comptime T: type, value: T) !*T {
+        const ptr = try self.allocator.create(T);
+        errdefer self.allocator.destroy(ptr);
+
+        ptr.* = value;
+        errdefer if (has_deinit(T)) ptr.deinit();
+
+        const wrapper = struct {
+            fn destroy(allocator: Allocator, erased: *anyopaque) void {
+                const typed: *T = @ptrCast(@alignCast(erased));
+                if (has_deinit(T)) typed.deinit();
+                allocator.destroy(typed);
+            }
+        };
+
+        try self.resources.append(self.allocator, .{
+            .ptr = ptr,
+            .destroy = wrapper.destroy,
+        });
+
+        return ptr;
+    }
+
     pub fn deinit(self: *Engine) void {
+        for (self.resources.items) |resource| {
+            resource.destroy(self.allocator, resource.ptr);
+        }
+
+        self.resources.deinit(self.allocator);
+
         self.asset_manager.deinit();
         self.world.deinit();
 
@@ -124,6 +160,13 @@ pub const Engine = struct {
         return rl.getFrameTime();
     }
 };
+
+fn has_deinit(comptime T: type) bool {
+    if (!@hasDecl(T, "deinit"))
+        return false;
+
+    return @TypeOf(T.deinit) == fn (*T) void;
+}
 
 const EngineOptions = struct {
     allocator: Allocator = platform.default_allocator,
