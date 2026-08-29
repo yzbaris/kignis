@@ -4,6 +4,7 @@ pub const App = @import("app.zig").App;
 pub const Query = @import("ecs/query.zig");
 pub const Archetype = @import("ecs/archetype.zig");
 pub const Handles = @import("handles.zig");
+pub const Platform = @import("platform.zig");
 
 const Common = @import("common.zig");
 const Components = @import("components.zig");

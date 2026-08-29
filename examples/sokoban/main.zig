@@ -19,6 +19,7 @@ const Entity = ecs_engine.Entity;
 const ComponentId = ecs_engine.ComponentId;
 const AssetManager = ecs_engine.AssetManager;
 const Phase = ecs_engine.Phase;
+const Platform = ecs_engine.Platform;
 
 const level_paths = [_][]const u8{
     "levels/level_01.json",
@@ -86,6 +87,9 @@ pub const SokobanComponentSet = struct {
     player_controllers: ?PlayerController = null,
 };
 
+var game_engine: Engine = undefined;
+var sokoban: SokobanBoard = undefined;
+
 pub fn main(init: std.process.Init) !void {
     try App.init(.{
         .title = "Sokoban",
@@ -94,26 +98,26 @@ pub fn main(init: std.process.Init) !void {
     });
     defer App.close();
 
-    var engine: Engine = .init(.{
+    game_engine = .init(.{
         .io = init.io,
-        .assets_root = "examples/sokoban/assets",
+        .assets_root = if (Platform.is_web) "/examples/sokoban/assets" else "examples/sokoban/assets",
     });
-    defer engine.deinit();
+    defer game_engine.deinit();
 
     const board_pixel_unit: f32 = 10;
-    var sokoban: SokobanBoard = .init(engine.allocator, .init(board_pixel_unit));
+    sokoban = .init(game_engine.allocator, .init(board_pixel_unit));
     defer sokoban.deinit();
 
-    try engine.add_system(.update, .bind(SokobanBoard, &sokoban, sokoban_system));
-    try engine.add_system(.update, .bind(SokobanBoard, &sokoban, board_update_system));
-    try engine.add_system(.update, .bind(SokobanBoard, &sokoban, player_control_system));
-    try engine.add_system(.update, .bind(SokobanBoard, &sokoban, move_system));
-    try engine.add_system(.render_3d, .stateless(render_static_system));
+    try game_engine.add_system(.update, .bind(SokobanBoard, &sokoban, sokoban_system));
+    try game_engine.add_system(.update, .bind(SokobanBoard, &sokoban, board_update_system));
+    try game_engine.add_system(.update, .bind(SokobanBoard, &sokoban, player_control_system));
+    try game_engine.add_system(.update, .bind(SokobanBoard, &sokoban, move_system));
+    try game_engine.add_system(.render_3d, .stateless(render_static_system));
 
-    try sokoban.load(&engine, level_paths[level_idx]);
-    frame_camera(&engine, &sokoban);
+    try sokoban.load(&game_engine, level_paths[level_idx]);
+    frame_camera(&game_engine, &sokoban);
 
-    engine.run() catch |err| {
+    game_engine.run() catch |err| {
         std.debug.print("Engine crashed: {t}", .{err});
         return err;
     };

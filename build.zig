@@ -62,8 +62,14 @@ pub fn build(b: *std.Build) !void {
             wasm.root_module.addImport("raylib", raylib);
 
             const install_dir: std.Build.InstallDir = .{ .custom = "web" };
-            const emcc_flags = emsdk.emccDefaultFlags(b.allocator, .{ .optimize = optimize });
-            const emcc_settings = emsdk.emccDefaultSettings(b.allocator, .{ .optimize = optimize, .memory_growth = true });
+            const emcc_flags = emsdk.emccDefaultFlags(b.allocator, .{
+                .optimize = optimize,
+                .asyncify = false,
+            });
+            const emcc_settings = emsdk.emccDefaultSettings(b.allocator, .{
+                .optimize = optimize,
+                .memory_growth = true,
+            });
 
             const emcc_step = emsdk.emccStep(b, raylib_artifact, wasm, .{
                 .optimize = optimize,
