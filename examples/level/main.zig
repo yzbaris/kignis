@@ -17,7 +17,7 @@ const Editor = kignis_editor.Editor;
 
 const Options = struct {
     editor: bool = false,
-    level_path: []const u8 = "examples/level/demo_level.json",
+    level_path: []const u8 = "demo_level.json",
 };
 
 pub fn main(init: std.process.Init) !void {

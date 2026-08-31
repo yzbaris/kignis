@@ -85,7 +85,7 @@ pub fn build(b: *std.Build) !void {
                 .embed_paths = if (has_assets)
                     &.{.{
                         .src_path = b.pathJoin(&.{ "examples", entry.name, "assets" }),
-                        .virtual_path = b.pathJoin(&.{ "examples", entry.name, "assets" }),
+                        .virtual_path = "assets",
                     }}
                 else
                     null,
@@ -116,6 +116,8 @@ pub fn build(b: *std.Build) !void {
 
         const run_example = b.addRunArtifact(example);
         run_example.step.dependOn(b.getInstallStep());
+
+        run_example.setCwd(b.path(b.pathJoin(&.{ "examples", entry.name })));
         if (b.args) |args| {
             run_example.addArgs(args);
         }
