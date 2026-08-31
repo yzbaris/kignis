@@ -51,14 +51,16 @@ pub const Engine = struct {
     assets_root: []const u8,
 
     pub fn create(options: EngineOptions) !*Engine {
+        const asset_root = platform.default_assets_root;
+
         const self = try options.allocator.create(Engine);
         self.* = .{
             .allocator = options.allocator,
             .io = options.io,
-            .assets_root = options.assets_root,
+            .assets_root = asset_root,
             .asset_manager = .init(.{
                 .allocator = options.allocator,
-                .assets_root = options.assets_root,
+                .assets_root = asset_root,
             }),
             .world = .init(options.allocator),
             .systems = .init(options.allocator),
@@ -171,5 +173,4 @@ fn has_deinit(comptime T: type) bool {
 const EngineOptions = struct {
     allocator: Allocator = platform.default_allocator,
     io: std.Io,
-    assets_root: []const u8 = platform.default_assets_root,
 };

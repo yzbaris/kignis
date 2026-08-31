@@ -35,3 +35,7 @@ pub const Gui = struct {
         return std.fmt.bufPrintZ(buf, "{s}", .{text}) catch "ERR";
     }
 };
+
+pub fn draw_text(text: [:0]const u8, x: f32, y: f32) void {
+    _ = rg.label(.init(x, y, 150, 10), text);
+}

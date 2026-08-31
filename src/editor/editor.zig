@@ -7,7 +7,7 @@ const Archetype = kignis_engine.Archetype;
 const Query = kignis_engine.Query;
 const Phase = kignis_engine.Phase;
 
-const Gui = kignis_engine.Gui;
+const Gui = kignis_engine.Gui.Gui;
 
 const Entity = kignis_engine.Entity;
 const Transform = kignis_engine.Transform;
