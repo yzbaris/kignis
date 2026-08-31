@@ -15,9 +15,21 @@ pub const Transform = struct {
     position: Vector3 = .zero(),
     rotation: Vector3 = .zero(),
     scale: Vector3 = .init(1.0, 1.0, 1.0),
+
+    pub fn format(
+        self: Vector3,
+        comptime fmt: []const u8,
+        options: std.fmt.FormatOptions,
+        writer: anytype,
+    ) !void {
+        _ = fmt;
+        _ = options;
+        try writer.print("Vec3({d:.2}, {d:.2}, {d:.2})", .{ self.x, self.y, self.z });
+    }
 };
 
 pub const StaticRenderable = struct {
+    visible: bool = true,
     model: handles.ModelHandle,
     tint: Color = .white,
 };
