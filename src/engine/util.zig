@@ -34,11 +34,20 @@ pub fn load_json_from_content(
     );
 }
 
-pub fn write_json(path: []const u8, comptime T: type, data: T) !void {
-    const file = try std.fs.cwd().createFile(path, .{});
-    defer file.close();
+pub fn write_json(
+    comptime T: type,
+    io: Io,
+    allocator: Allocator,
+    path: []const u8,
+    data: T,
+) !void {
+    const content = try jsn.Stringify.valueAlloc(allocator, data, .{
+        .whitespace = .indent_2,
+        .emit_null_optional_fields = false,
+    });
+    defer allocator.free(content);
 
-    try std.json.stringify(data, .{ .whitespace = .indent_4 }, file.writer());
+    try Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = content });
 }
 
 pub fn alloc_aligned_bytes(

@@ -68,8 +68,17 @@ pub fn Scene(comptime ComponentSet: type) type {
             }
         }
 
-        pub fn save_scene(_: *Self, scene_file: SceneStructure(ComponentSet), output_path: []const u8) !void {
-            try util.write_json(output_path, SceneStructure(ComponentSet), scene_file);
+        pub fn save_scene(_: Self, engine: *Engine, scene_file: SceneStructure(ComponentSet), scene_asset_path: []const u8) !void {
+            const file_path = try std.Io.Dir.path.join(engine.allocator, &.{ engine.assets_root, scene_asset_path });
+            defer engine.allocator.free(file_path);
+
+            try util.write_json(
+                SceneStructure(ComponentSet),
+                engine.io,
+                engine.allocator,
+                file_path,
+                scene_file,
+            );
         }
 
         pub fn deinit(_: *Self) void {}

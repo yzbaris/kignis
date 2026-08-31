@@ -1,7 +1,6 @@
 const std = @import("std");
 const rl = @import("raylib");
 const kignis_engine = @import("engine");
-const kignis_editor = @import("editor");
 
 const App = kignis_engine.App;
 const Engine = kignis_engine.Engine;
@@ -13,23 +12,17 @@ const Query = kignis_engine.Query;
 const Transform = kignis_engine.Transform;
 const StaticRenderable = kignis_engine.StaticRenderable;
 const Phase = kignis_engine.Phase;
-const Editor = kignis_editor.Editor;
 
 const Options = struct {
-    editor: bool = false,
     level_path: []const u8 = "demo_level.json",
 };
 
 pub fn main(init: std.process.Init) !void {
-    const gpa = std.heap.page_allocator;
-
     var app_options: Options = .{};
     const argv = try init.minimal.args.toSlice(init.arena.allocator());
 
     for (argv[1..], 1..) |arg, idx| {
-        if (std.mem.eql(u8, arg, "--editor")) {
-            app_options.editor = true;
-        } else if (std.mem.eql(u8, arg, "--level") and (idx + 1) < argv.len) {
+        if (std.mem.eql(u8, arg, "--level") and (idx + 1) < argv.len) {
             app_options.level_path = argv[idx + 1];
         }
     }
@@ -44,24 +37,10 @@ pub fn main(init: std.process.Init) !void {
     var engine: *Engine = try .create(.{ .io = init.io });
     defer engine.destroy();
 
-    var editor: ?Editor(DefaultSceneComponentSet) = if (app_options.editor) .init(gpa) else null;
-    defer if (editor) |*e| e.deinit();
+    var scene: Scene(DefaultSceneComponentSet) = .{};
+    defer scene.deinit();
 
-    if (editor) |*e| {
-        try e.setup(engine);
-        try e.create_scene_entity(.{ .transforms = .{
-            .position = .init(12, 44.5, 124),
-            .rotation = .init(1, 2, 4),
-            .scale = .init(4, 2, 1),
-        } });
-    }
-
-    var scene: ?Scene(DefaultSceneComponentSet) = if (!app_options.editor) .{} else null;
-    defer if (scene) |*s| s.deinit();
-
-    if (scene) |*s| {
-        try s.load_scene_from_json(engine, app_options.level_path);
-    }
+    try scene.load_scene_from_json(engine, app_options.level_path);
 
     engine.camera.frame(.init(1, 0.3, 0.5), .init(1, 1, 1), 6, 1.0);
 

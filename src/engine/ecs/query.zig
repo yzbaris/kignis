@@ -35,6 +35,7 @@ pub const QueryIterator = struct {
             if (self.row_idx >= arch.entities.items.len) {
                 self.idx += 1;
                 self.row_idx = 0;
+                continue;
             }
             const row = self.row_idx;
             self.row_idx += 1;
@@ -89,4 +90,52 @@ test "basic  query iterator" {
     const res_2 = query_it.next();
     try std.testing.expect(res_2 != null);
     try std.testing.expect(res_2.?.row_idx == 1);
+}
+
+test "query iterator yields each row exactly once" {
+    var world = World.init(std.testing.allocator);
+    defer world.deinit();
+
+    const Position = struct { x: f32 };
+    const Health = struct { hp: u32 };
+
+    const position_id = try world.get_or_register_comp(Position);
+    const health_id = try world.get_or_register_comp(Health);
+
+    for (0..3) |i| {
+        const entity = world.create_entity();
+        try world.spawn(entity, &.{position_id}, &.{&Position{ .x = @floatFromInt(i) }});
+    }
+
+    for (0..2) |i| {
+        const entity = world.create_entity();
+        try world.spawn(
+            entity,
+            &.{ position_id, health_id },
+            &.{ &Position{ .x = @floatFromInt(i) }, &Health{ .hp = 10 } },
+        );
+    }
+
+    const mask = ecs_archetype.mask_of(&.{position_id});
+    var query_it: QueryIterator = .init(&world, mask);
+
+    var seen: usize = 0;
+    while (query_it.next()) |_| seen += 1;
+
+    try std.testing.expectEqual(@as(usize, 5), seen);
+}
+
+test "query iterator skips empty matching archetype" {
+    var world = World.init(std.testing.allocator);
+    defer world.deinit();
+
+    const Position = struct { x: f32 };
+
+    const position_id = try world.get_or_register_comp(Position);
+    _ = try world.get_or_register_archetype(&.{position_id});
+
+    const mask = ecs_archetype.mask_of(&.{position_id});
+    var query_it: QueryIterator = .init(&world, mask);
+
+    try std.testing.expect(query_it.next() == null);
 }

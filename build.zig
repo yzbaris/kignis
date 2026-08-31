@@ -31,6 +31,31 @@ pub fn build(b: *std.Build) !void {
     });
     editor.addImport("engine", engine);
     editor.addImport("raylib", raylib);
+    editor.addImport("raygui", raygui);
+
+    const editor_exe = b.addExecutable(.{
+        .name = "kignis-editor",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/editor/main.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    addRaylib(b, editor_exe, raylib_artifact);
+    editor_exe.root_module.addImport("engine", engine);
+    editor_exe.root_module.addImport("editor", editor);
+    editor_exe.root_module.addImport("raylib", raylib);
+    editor_exe.root_module.addImport("raygui", raygui);
+    b.installArtifact(editor_exe);
+
+    const run_editor = b.addRunArtifact(editor_exe);
+    run_editor.step.dependOn(b.getInstallStep());
+    if (b.args) |args| {
+        run_editor.addArgs(args);
+    }
+    b.step("editor", "Run the editor").dependOn(&run_editor.step);
+
+    check_step.dependOn(&editor_exe.step);
 
     const examples_dir = std.Io.Dir.cwd().openDir(io, "examples", .{ .iterate = true }) catch |err| {
         std.debug.print("Failed to open directory: {}\n", .{err});
@@ -130,11 +155,12 @@ pub fn build(b: *std.Build) !void {
     }
 
     const engine_test_module = b.createModule(.{
-        .root_source_file = b.path("src/engine/root.zig"),
+        .root_source_file = b.path("src/test.zig"),
         .target = target,
         .optimize = optimize,
     });
     engine_test_module.addImport("raylib", raylib);
+    engine_test_module.addImport("raygui", raygui);
 
     const engine_tests = b.addTest(.{
         .root_module = engine_test_module,

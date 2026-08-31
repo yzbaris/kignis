@@ -38,7 +38,7 @@ pub const SceneStaticRenderable = struct {
     source: union(enum) {
         model_path: []const u8,
         mesh: MeshSpec,
-    },
+    } = .{ .mesh = .{ .shape = .{ .cube = .{ .width = 1, .height = 1, .length = 1 } } } },
     tint: Color = .white,
 
     pub fn resolve_asset(self: SceneStaticRenderable, asset_manager: *AssetManager) !StaticRenderable {
@@ -73,8 +73,8 @@ pub const AnimatedRenderable = struct {
 };
 
 pub const SceneAnimatedRenderable = struct {
-    model_path: []const u8,
-    animation_path: []const u8,
+    model_path: []const u8 = "",
+    animation_path: []const u8 = "",
 
     pub fn resolve_asset(self: SceneAnimatedRenderable, asset_manager: *AssetManager) !AnimatedRenderable {
         return .{
