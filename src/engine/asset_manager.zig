@@ -26,8 +26,11 @@ pub const AssetManager = struct {
     model_path_map: std.StringHashMap(handles.ModelHandle),
     animation_registry: std.AutoHashMap(handles.AnimHandle, []rl.ModelAnimation),
     anim_path_map: std.StringHashMap(handles.AnimHandle),
+    shader_registry: std.AutoHashMap(handles.ShaderHandle, rl.Shader),
+    shader_path_map: std.StringHashMap(handles.ShaderHandle),
     _model_next_id: usize,
     _anim_next_id: usize,
+    _shader_next_id: usize,
 
     pub fn init(props: AssetManagerProps) AssetManager {
         return .{
@@ -37,14 +40,16 @@ pub const AssetManager = struct {
             .model_path_map = .init(props.allocator),
             .animation_registry = .init(props.allocator),
             .anim_path_map = .init(props.allocator),
+            .shader_registry = .init(props.allocator),
+            .shader_path_map = .init(props.allocator),
             ._model_next_id = 0,
             ._anim_next_id = 0,
+            ._shader_next_id = 0,
         };
     }
 
     pub fn deinit(self: *AssetManager) void {
         var model_iter = self.model_registry.keyIterator();
-
         while (model_iter.next()) |model_id| {
             self.unload_model(model_id.*);
         }
@@ -52,6 +57,11 @@ pub const AssetManager = struct {
         var animation_iter = self.animation_registry.keyIterator();
         while (animation_iter.next()) |anim_id| {
             self.unload_animations(anim_id.*);
+        }
+
+        var shader_iter = self.shader_registry.keyIterator();
+        while (shader_iter.next()) |anim_id| {
+            self.unload_shader(anim_id.*);
         }
 
         self.model_registry.deinit();
@@ -88,7 +98,7 @@ pub const AssetManager = struct {
         }
 
         const id = self._gen_next_model_id();
-        try self.model_path_map.put(asset_path, id);
+        try self.model_path_map.put(try self.allocator.dupe(u8, asset_path), id);
 
         const model_file_path = try self.asset_path_to_file_path(asset_path);
         defer self.allocator.free(model_file_path);
@@ -125,6 +135,14 @@ pub const AssetManager = struct {
             if (model.texture) |texture| rl.unloadTexture(texture);
 
             _ = self.model_registry.remove(id);
+
+            var it = self.model_path_map.iterator();
+            while (it.next()) |entry| {
+                if (entry.value_ptr.* == id) {
+                    _ = self.model_path_map.remove(entry.key_ptr.*);
+                    break;
+                }
+            }
         }
     }
 
@@ -166,7 +184,7 @@ pub const AssetManager = struct {
         }
 
         const id = self._gen_next_anim_id();
-        try self.anim_path_map.put(asset_path, id);
+        try self.anim_path_map.put(try self.allocator.dupe(u8, asset_path), id);
 
         const anim_file_path = try self.asset_path_to_file_path(asset_path);
         defer self.allocator.free(anim_file_path);
@@ -209,7 +227,11 @@ pub const AssetManager = struct {
         return try rl.loadModelAnimations(anim_path_z);
     }
 
-    pub fn load_shader(self: *AssetManager, vs_path: ?[]const u8, fs_path: ?[]const u8) !rl.Shader {
+    pub fn get_shader(self: *AssetManager, id: handles.ShaderHandle) ![]rl.Shader {
+        return self.shader_registry.get(id) orelse return error.ShaerNotFound;
+    }
+
+    pub fn load_shader(self: *AssetManager, vs_path: ?[]const u8, fs_path: ?[]const u8) !handles.ShaderHandle {
         const vs_path_z = if (vs_path) |vs| try self.allocator.dupeZ(u8, vs) else null;
         defer if (vs_path_z) |vs_z| self.allocator.free(vs_z);
 
@@ -217,6 +239,14 @@ pub const AssetManager = struct {
         defer if (fs_path_z) |fs_z| self.allocator.free(fs_z);
 
         return try rl.loadShader(vs_path_z, fs_path_z);
+    }
+
+    pub fn unload_shader(self: *AssetManager, id: handles.ShaderHandle) void {
+        if (self.shader_registry.get(id)) |shader| {
+            rl.unloadShader(shader);
+
+            _ = self.shader_registry.remove(id);
+        }
     }
 };
 
