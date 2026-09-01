@@ -6,6 +6,7 @@ pub const Archetype = @import("ecs/archetype.zig");
 pub const Handles = @import("handles.zig");
 pub const Platform = @import("platform.zig");
 pub const Renderer = @import("renderer.zig");
+pub const Input = @import("input.zig");
 
 const Common = @import("common.zig");
 const Components = @import("components.zig");

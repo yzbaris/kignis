@@ -5,7 +5,7 @@ const ecs_engine = @import("engine");
 
 const App = ecs_engine.App;
 const Renderer = ecs_engine.Renderer;
-
+const Input = ecs_engine.Input;
 const Archetype = ecs_engine.Archetype;
 const Query = ecs_engine.Query;
 
@@ -61,19 +61,19 @@ pub const PlayerController = struct {
 
         const grid_pos = try board.get_grid_pos(piece_id);
 
-        if (rl.isKeyPressed(.w)) {
+        if (Input.is_key_pressed(.w)) {
             move_intent.move_to = grid_pos.sum(.init(0, -1));
         }
 
-        if (rl.isKeyPressed(.s)) {
+        if (Input.is_key_pressed(.s)) {
             move_intent.move_to = grid_pos.sum(.init(0, 1));
         }
 
-        if (rl.isKeyPressed(.d)) {
+        if (Input.is_key_pressed(.d)) {
             move_intent.move_to = grid_pos.sum(.init(1, 0));
         }
 
-        if (rl.isKeyPressed(.a)) {
+        if (Input.is_key_pressed(.a)) {
             move_intent.move_to = grid_pos.sum(.init(-1, 0));
         }
     }
@@ -301,7 +301,7 @@ const BoardPieceInfo = struct {
 };
 
 pub fn sokoban_system(board: *SokobanBoard, engine: *Engine) anyerror!void {
-    if (rl.isKeyPressed(.n) or board.is_board_completed()) {
+    if (Input.is_key_pressed(.n) or board.is_board_completed()) {
         level_idx = (level_idx + 1) % level_paths.len;
         try board.load(engine, level_paths[level_idx]);
         frame_camera(engine, board);

@@ -1,4 +1,3 @@
-const rl = @import("raylib");
 const std = @import("std");
 const kignis_engine = @import("engine");
 const Archetype = kignis_engine.Archetype;
@@ -6,6 +5,7 @@ const Query = kignis_engine.Query;
 const Gui = kignis_engine.Gui;
 const App = kignis_engine.App;
 const Renderer = kignis_engine.Renderer;
+const Input = kignis_engine.Input;
 const Engine = kignis_engine.Engine;
 const World = kignis_engine.World;
 const AssetManager = kignis_engine.AssetManager;
@@ -212,19 +212,19 @@ pub fn player_controller_system(_: *anyopaque, engine: *Engine) anyerror!void {
 
         const speed = 10.0;
 
-        if (rl.isKeyDown(.w)) {
+        if (Input.is_key_down(.w)) {
             velocity.dy -= speed;
             controllable.last_pressed = curr_time;
         }
-        if (rl.isKeyDown(.s)) {
+        if (Input.is_key_down(.s)) {
             velocity.dy += speed;
             controllable.last_pressed = curr_time;
         }
-        if (rl.isKeyDown(.a)) {
+        if (Input.is_key_down(.a)) {
             velocity.dx -= speed;
             controllable.last_pressed = curr_time;
         }
-        if (rl.isKeyDown(.d)) {
+        if (Input.is_key_down(.d)) {
             velocity.dx += speed;
             controllable.last_pressed = curr_time;
         }

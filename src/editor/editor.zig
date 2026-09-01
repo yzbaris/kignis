@@ -1,7 +1,8 @@
 const std = @import("std");
-const rl = @import("raylib");
 const rg = @import("raygui");
+const rl = @import("raylib");
 const kignis_engine = @import("engine");
+const Input = kignis_engine.Input;
 
 const document = @import("document.zig");
 const inspector_mod = @import("inspector.zig");
@@ -253,7 +254,7 @@ pub fn Editor(comptime ComponentSet: type) type {
             self.inspector.begin(self.frame_arena.allocator());
 
             if (self.mode == .play) {
-                if (rl.isKeyPressed(.escape)) try self.toggle_play(engine);
+                if (Input.is_key_pressed(.escape)) try self.toggle_play(engine);
                 return;
             }
 
@@ -313,35 +314,35 @@ pub fn Editor(comptime ComponentSet: type) type {
         fn handle_hotkeys(self: *Self, engine: *Engine) !void {
             if (self.entity_name_edit) return;
 
-            if (rl.isKeyPressed(.f1)) {
+            if (Input.is_key_pressed(.f1)) {
                 self.dialog = if (self.dialog == .info) .none else .info;
                 return;
             }
 
             if (self.dialog != .none) {
-                if (rl.isKeyPressed(.escape)) self.close_dialog();
+                if (Input.is_key_pressed(.escape)) self.close_dialog();
                 return;
             }
 
-            if (rl.isKeyPressed(.f5)) {
+            if (Input.is_key_pressed(.f5)) {
                 try self.toggle_play(engine);
                 return;
             }
 
-            const ctrl = rl.isKeyDown(.left_control) or rl.isKeyDown(.right_control);
+            const ctrl = Input.is_key_down(.left_control) or Input.is_key_down(.right_control);
 
-            if (ctrl and rl.isKeyPressed(.n)) {
+            if (ctrl and Input.is_key_pressed(.n)) {
                 try self.new_scene(engine);
                 return;
             }
 
-            if (ctrl and rl.isKeyPressed(.o)) {
+            if (ctrl and Input.is_key_pressed(.o)) {
                 try self.refresh_files(engine);
                 self.dialog = .open;
                 return;
             }
 
-            if (ctrl and rl.isKeyPressed(.s)) {
+            if (ctrl and Input.is_key_pressed(.s)) {
                 if (self.doc.path) |path| {
                     const owned = try self.frame_arena.allocator().dupe(u8, path);
                     self.save_scene(engine, owned);
@@ -351,9 +352,9 @@ pub fn Editor(comptime ComponentSet: type) type {
                 return;
             }
 
-            if (rl.isKeyPressed(.delete)) try self.delete_selected(engine);
+            if (Input.is_key_pressed(.delete)) try self.delete_selected(engine);
 
-            if (rl.isKeyPressed(.f)) {
+            if (Input.is_key_pressed(.f)) {
                 if (self.selected) |idx| {
                     if (get_component_ptr(&self.doc.entities.items[idx].components, Transform)) |transform| {
                         self.cam.focus(transform.position, 5);
