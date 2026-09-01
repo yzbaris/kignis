@@ -16,6 +16,9 @@ const StaticRenderable = kignis_engine.StaticRenderable;
 const Color = kignis_engine.Color;
 const Vector3 = kignis_engine.Vector3;
 
+const kignis_editor = @import("editor");
+const Editor = kignis_editor.Editor;
+
 const WORLD_WIDTH = 200;
 const WORLD_HEIGHT = 200;
 
@@ -27,6 +30,17 @@ pub const PlayerController = struct { last_pressed: i64 = 0.0 };
 pub const FireState = struct { val: f32 = 0, max: f32 = 10, decay: f32 = 0 };
 pub const Spawner = struct { last_spawn_time: i64 = 0.0, spawn_interval: i32 = 5000, curr: usize = 0, max: usize = 10 };
 pub const Combustible = struct { val: f32 = 1 };
+
+const FireSceneComponentSet = struct {
+    transform: ?Transform = .{ .position = .zero() },
+    static_renderable: ?kignis_engine.SceneStaticRenderable = null,
+    animated_renderable: ?kignis_engine.AnimatedRenderable = null,
+    velocity: ?Velocity = null,
+    player_controller: ?PlayerController = null,
+    fire_state: ?FireState = null,
+    spawner: ?Spawner = null,
+    combustible: ?Combustible = null,
+};
 
 var prng = std.Random.DefaultPrng.init(12345);
 const rand = prng.random();
@@ -47,7 +61,24 @@ pub fn main(init: std.process.Init) !void {
     try engine.add_system(.update, .stateless(debug_system));
     try engine.add_system(.update, .stateless(spawner_system));
 
-    try init_world(&engine.world, &engine.asset_manager);
+    const argv = try init.minimal.args.toSlice(init.arena.allocator());
+
+    var editor_enabled: bool = false;
+    for (argv[1..]) |arg| {
+        if (std.mem.eql(u8, arg, "--editor")) {
+            editor_enabled = true;
+        }
+    }
+
+    var editor: Editor(FireSceneComponentSet) = undefined;
+
+    if (editor_enabled) {
+        editor = .init(engine.allocator);
+        try editor.setup(engine);
+    } else {
+        try init_world(&engine.world, &engine.asset_manager);
+    }
+    defer if (editor_enabled) editor.deinit();
 
     engine.camera.frame(.zero(), .init(0, 1, 1), 50, 3);
 
