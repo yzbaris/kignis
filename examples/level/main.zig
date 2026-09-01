@@ -3,6 +3,7 @@ const rl = @import("raylib");
 const kignis_engine = @import("engine");
 
 const App = kignis_engine.App;
+const Renderer = kignis_engine.Renderer;
 const Engine = kignis_engine.Engine;
 const World = kignis_engine.World;
 const Scene = kignis_engine.Scene;
@@ -59,7 +60,6 @@ pub fn render_static_system(_: *anyopaque, engine: *Engine) anyerror!void {
         const tr = res.get_const(comp_tr, Transform);
         const renderable = res.get_const(comp_static_renderable, StaticRenderable);
 
-        const model_asset = try engine.asset_manager.get_model(renderable.model);
-        rl.drawModel(model_asset.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, renderable.tint.to_rl());
+        try Renderer.render(renderable, tr);
     }
 }

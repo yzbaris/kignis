@@ -1,6 +1,7 @@
 const std = @import("std");
 const rl = @import("raylib");
 const platform = @import("platform.zig");
+const renderer = @import("renderer.zig");
 
 const App = @import("app.zig").App;
 
@@ -67,6 +68,8 @@ pub const Engine = struct {
             .resources = .empty,
             .camera = .init(.{ .pos = .init(10, 10, 10) }),
         };
+
+        renderer.setup(&self.asset_manager);
         return self;
     }
 
@@ -101,6 +104,7 @@ pub const Engine = struct {
         self.resources.deinit(self.allocator);
 
         self.asset_manager.deinit();
+        renderer.deinit();
         self.world.deinit();
 
         var it = self.systems.valueIterator();

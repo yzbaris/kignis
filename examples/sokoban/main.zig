@@ -4,6 +4,7 @@ const rl = @import("raylib");
 const ecs_engine = @import("engine");
 
 const App = ecs_engine.App;
+const Renderer = ecs_engine.Renderer;
 
 const Archetype = ecs_engine.Archetype;
 const Query = ecs_engine.Query;
@@ -317,8 +318,7 @@ pub fn render_static_system(_: *anyopaque, engine: *Engine) anyerror!void {
         const tr = res.get_const(comp_tr, Transform);
         const renderable = res.get_const(comp_static_renderable, StaticRenderable);
 
-        const model_asset = try engine.asset_manager.get_model(renderable.model);
-        rl.drawModel(model_asset.model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, renderable.tint.to_rl());
+        try Renderer.render(renderable, tr);
     }
 }
 

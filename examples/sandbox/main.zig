@@ -5,6 +5,7 @@ const kignis_engine = @import("engine");
 const Config = kignis_engine.Config;
 const AssetBank = kignis_engine.AssetBank;
 const App = kignis_engine.App;
+const Renderer = kignis_engine.Renderer;
 const Engine = kignis_engine.Engine;
 const ComponentId = kignis_engine.ComponentId;
 const Model = kignis_engine.AssetManager.Model;
@@ -112,7 +113,7 @@ pub fn render_static_system(_: *anyopaque, engine: *Engine) anyerror!void {
         const tr = res.get_const(comp_tr, Transform);
         const renderable = res.get_const(comp_static_renderable, StaticRenderable);
 
-        rl.drawModel((try engine.asset_manager.get_model(renderable.model)).model, .init(tr.position.x, tr.position.y, tr.position.z), tr.scale.x, .white);
+        try Renderer.render(renderable, tr);
     }
 }
 
