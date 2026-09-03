@@ -39,3 +39,19 @@ pub const Gui = struct {
 pub fn draw_text(text: [:0]const u8, x: f32, y: f32) void {
     _ = rg.label(.init(x, y, 150, 10), text);
 }
+
+pub fn draw_text_ex(text: [:0]const u8, x: f32, y: f32, size: f32, color: common.Color) void {
+    rl.drawText(text, @intFromFloat(x), @intFromFloat(y), @intFromFloat(size), color.to_rl());
+}
+
+pub fn measure_text(text: [:0]const u8, size: f32) f32 {
+    return @floatFromInt(rl.measureText(text, @intFromFloat(size)));
+}
+
+pub fn draw_rect(rect: Rectangle, color: common.Color) void {
+    rl.drawRectangleRec(rect.to_rl(), color.to_rl());
+}
+
+pub fn draw_rect_lines(rect: Rectangle, thickness: f32, color: common.Color) void {
+    rl.drawRectangleLinesEx(rect.to_rl(), thickness, color.to_rl());
+}

@@ -29,6 +29,14 @@ pub const Vector3 = struct {
         return .init(self.x + other.x, self.y + other.y, self.z + other.z);
     }
 
+    pub fn sub(self: Vector3, other: Vector3) Vector3 {
+        return .init(self.x - other.x, self.y - other.y, self.z - other.z);
+    }
+
+    pub fn dot(self: Vector3, other: Vector3) f32 {
+        return self.x * other.x + self.y * other.y + self.z * other.z;
+    }
+
     pub fn mult(self: Vector3, multipler: f32) Vector3 {
         return .init(self.x * multipler, self.y * multipler, self.z * multipler);
     }
@@ -37,6 +45,57 @@ pub const Vector3 = struct {
 pub fn to_rl_vec3(from: Vector3) rl.Vector3 {
     return .{ .x = from.x, .y = from.y, .z = from.z };
 }
+
+pub const Vector2 = struct {
+    x: f32,
+    y: f32,
+
+    pub fn init(x: f32, y: f32) Vector2 {
+        return .{ .x = x, .y = y };
+    }
+
+    pub fn zero() Vector2 {
+        return .{ .x = 0, .y = 0 };
+    }
+
+    pub fn add(self: Vector2, other: Vector2) Vector2 {
+        return .init(self.x + other.x, self.y + other.y);
+    }
+
+    pub fn sub(self: Vector2, other: Vector2) Vector2 {
+        return .init(self.x - other.x, self.y - other.y);
+    }
+
+    pub fn mult(self: Vector2, multipler: f32) Vector2 {
+        return .init(self.x * multipler, self.y * multipler);
+    }
+
+    pub fn length(self: Vector2) f32 {
+        return @sqrt(self.x * self.x + self.y * self.y);
+    }
+
+    pub fn normalized(self: Vector2) Vector2 {
+        const len = self.length();
+
+        if (len == 0) return .zero();
+
+        return .init(self.x / len, self.y / len);
+    }
+
+    pub fn to_vec3(self: Vector2, z: f32) Vector3 {
+        return .init(self.x, self.y, z);
+    }
+};
+
+pub fn to_rl_vec2(from: Vector2) rl.Vector2 {
+    return .{ .x = from.x, .y = from.y };
+}
+
+/// A world-space ray, as produced by Camera.screen_ray.
+pub const Ray = struct {
+    origin: Vector3,
+    direction: Vector3,
+};
 
 pub const Rectangle = struct {
     x: f32,

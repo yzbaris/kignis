@@ -2,6 +2,8 @@ const rl = @import("raylib");
 
 const common = @import("common.zig");
 const Vector3 = common.Vector3;
+const Vector2 = common.Vector2;
+const Ray = common.Ray;
 
 pub const Camera = struct {
     _cam: RlCamera,
@@ -30,6 +32,11 @@ pub const Camera = struct {
         const distance = size * fill;
         self.set_pos(center.add(dir.normalized().mult(distance)));
         self.look_at(center);
+    }
+
+    /// Ray through a screen-space point (e.g. the mouse), in world space.
+    pub fn screen_ray(self: *Camera, screen_pos: Vector2) Ray {
+        return self._cam.screen_ray(screen_pos);
     }
 
     pub fn begin_capture(self: *Camera) void {
@@ -100,6 +107,14 @@ const RlCamera = struct {
 
     pub fn update_pos(self: *RlCamera, pos: Vector3) void {
         self.cam.position = common.to_rl_vec3(pos);
+    }
+
+    pub fn screen_ray(self: *RlCamera, screen_pos: Vector2) Ray {
+        const ray = rl.getScreenToWorldRay(common.to_rl_vec2(screen_pos), self.cam);
+        return .{
+            .origin = .init(ray.position.x, ray.position.y, ray.position.z),
+            .direction = .init(ray.direction.x, ray.direction.y, ray.direction.z),
+        };
     }
 
     pub fn begin_3d_mode(self: *RlCamera) void {

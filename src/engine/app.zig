@@ -15,6 +15,14 @@ pub const App = struct {
         rl.closeWindow();
     }
 
+    pub fn screen_width() f32 {
+        return @floatFromInt(rl.getScreenWidth());
+    }
+
+    pub fn screen_height() f32 {
+        return @floatFromInt(rl.getScreenHeight());
+    }
+
     pub fn run(ctx: *anyopaque, frame: *const fn (*anyopaque) anyerror!void) !void {
         if (platform.is_web) {
             web_frame = frame;
